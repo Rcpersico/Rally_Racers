@@ -261,8 +261,8 @@ html.touch{--a:min(128px,32vh);--b:min(136px,34vh);--pw:min(124px,15vw);--gh:min
 html.touch #touch #t-left.tb,html.touch #touch #t-right.tb{width:var(--a);height:var(--a);bottom:calc(var(--sb) + 14px)}
 html.touch #touch #t-left.tb{left:var(--gl)}
 html.touch #touch #t-right.tb{left:calc(var(--gl) + var(--a) + 10px)}
-html.touch #touch.auto #t-brake.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:min(140px,17vw);height:min(62vh,260px)}
-html.touch #touch.auto #t-hb.tb{right:calc(var(--gr) + min(140px,17vw) + 14px);bottom:calc(var(--sb) + 14px);width:min(128px,33vh);height:min(128px,33vh)}
+html.touch #touch.auto #t-brake.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:min(140px,17vw);height:calc((var(--gh) - 6px) * .58)}
+html.touch #touch.auto #t-hb.tb{right:var(--gr);bottom:calc(var(--sb) + 20px + (var(--gh) - 6px) * .58);width:min(140px,17vw);height:calc((var(--gh) - 6px) * .42)}
 html.touch #touch.pedals #t-gas.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--pw);height:var(--gh)}
 html.touch #touch.pedals #t-brake.tb{right:calc(var(--gr) + var(--pw) + 12px);bottom:calc(var(--sb) + 14px);width:var(--pw);height:calc((var(--gh) - 6px) * .58)}
 html.touch #touch.pedals #t-hb.tb{right:calc(var(--gr) + var(--pw) + 12px);bottom:calc(var(--sb) + 20px + (var(--gh) - 6px) * .58);width:var(--pw);height:calc((var(--gh) - 6px) * .42)}
