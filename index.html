@@ -233,6 +233,14 @@ html.rot .scroll,html.rot .dlg{touch-action:auto}
 #touch.pedals #t-hb{right:calc(var(--gr) + 116px);bottom:calc(var(--sb) + 142px);width:68px;height:68px;border-radius:50%}
 #touch.pedals #t-left{bottom:calc(var(--sb) + 14px)}#touch.pedals #t-right{bottom:calc(var(--sb) + 14px)}
 #touch.pedals .tb span{font-size:11px}
+/* steering: big arrows, and the whole lower-left corner steers too */
+#t-steerzone{position:absolute;left:0;bottom:0;width:min(48%,380px);height:min(50%,320px);pointer-events:auto;touch-action:none}
+#touch.slide #t-steerzone{display:none}
+html.touch #h-surf{bottom:calc(var(--sb) + 132px)}
+#touch #t-left.tb,#touch #t-right.tb{width:104px;height:104px}
+#touch #t-right.tb{left:calc(var(--gl) + 116px)}
+#touch #t-left.tb svg,#touch #t-right.tb svg{width:42px;height:42px}
+@media (max-width:420px){html:not(.rot) #touch:not(.auto):not(.pedals) #t-left.tb,html:not(.rot) #touch:not(.auto):not(.pedals) #t-right.tb{width:92px;height:92px}html:not(.rot) #touch:not(.auto):not(.pedals) #t-right.tb{left:calc(var(--gl) + 100px)}}
 .tip{font-size:13px;font-weight:600;color:var(--sun);margin-top:6px}
 /* slide steering: a wide strip for the left thumb */
 #t-zone{position:absolute;left:0;bottom:0;width:58%;height:42%;pointer-events:auto;touch-action:none;display:none}
@@ -259,7 +267,7 @@ html.rot .scroll,html.rot .dlg{touch-action:auto}
     <div id="h-wrong" hidden>Wrong way</div>
     <div id="h-surf" class="pix" hidden></div>
     <div id="touch" hidden>
-      <div id="t-zone" aria-label="Steer: slide left or right"><div id="t-track"><i id="t-knob"></i><span class="lbl">Slide to steer</span></div></div><button class="tb" id="t-left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
+      <div id="t-steerzone" aria-hidden="true"></div><div id="t-zone" aria-label="Steer: slide left or right"><div id="t-track"><i id="t-knob"></i><span class="lbl">Slide to steer</span></div></div><button class="tb" id="t-left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-brake" aria-label="Brake"><span>Brake</span></button>
       <button class="tb" id="t-gas" aria-label="Accelerate"><span>Gas</span></button>
@@ -3427,14 +3435,13 @@ const UI = (() => {
       const s = set(), seg = (key, opts) => '<div class="seg">' + opts.map(o => '<button data-a="set" data-k="' + key + '" data-v="' + o[0] + '" class="' + (String(s[key]) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
       const auto = s.auto == null ? (touchMode ? 1 : 0) : s.auto;
       return '<section class="screen">' + bar('Settings', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set">' +
-        '<div class="panel opt"><div><b>Play style</b><span>Upright: hold the phone upright, the car can accelerate by itself. Landscape: the game turns sideways, even with rotation lock on, and you drive with gas and brake pedals</span></div><div class="seg">' + [['up', 'Upright'], ['land', 'Landscape']].map(o => '<button data-a="set" data-k="play" data-v="' + o[0] + '" class="' + ((s.play || 'up') === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Volume</b></div><input id="vol" type="range" min="0" max="1" step="0.05" value="' + s.vol + '" aria-label="Volume"></div>' +
         '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Touch steering</b><span>Arrows: two buttons. Slide: put your thumb down low on the left and slide it</span></div>' + seg('steer', [['pads', 'Arrows'], ['slide', 'Slide']]) + '</div>' +
-        (s.play === 'land' ? '<div class="panel opt"><div><b>Auto accelerate</b><span>Off in Landscape: you drive with the gas pedal</span></div></div>' : '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>') +
+        '<div class="panel opt"><div><b>Auto accelerate</b><span>On: the car drives itself forward, you steer and brake. Off: you control the throttle. With the phone sideways you get a gas pedal: the higher your thumb, the more throttle</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
@@ -3448,7 +3455,7 @@ const UI = (() => {
     help(stageId) {
       const auto = autoOn(set());
       return '<section class="screen"><div class="panel dlg"><h2>How to drive</h2>' +
-        (touchMode ? '<div class="keys">' + (set().steer === 'slide' ? '<kbd>Left thumb</kbd><span>Steer. Put it down low on the left and slide it. Further slides steer harder</span>' : '<kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span>') + '<kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : (set().play === 'land' ? '<kbd>Gas pedal</kbd><span>Hold to accelerate. The higher your thumb, the more throttle</span>' : '<kbd>Gas</kbd><span>Accelerate</span>')) + '</div>'
+        (touchMode ? '<div class="keys">' + (set().steer === 'slide' ? '<kbd>Left thumb</kbd><span>Steer. Put it down low on the left and slide it. Further slides steer harder</span>' : '<kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span>') + '<kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : ($('touch').classList.contains('pedals') ? '<kbd>Gas pedal</kbd><span>Hold to accelerate. The higher your thumb, the more throttle</span>' : '<kbd>Gas</kbd><span>Accelerate</span>')) + '</div>'
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>R</kbd><span>Put the car back on the road</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>A gamepad works too.</p>') +
         '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
     },
@@ -3512,7 +3519,7 @@ const UI = (() => {
         const req = de.requestFullscreen || de.webkitRequestFullscreen;
         try {
           if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-          else if (req) Promise.resolve(req.call(de, { navigationUI: 'hide' })).then(() => { try { if (set().play === 'land' && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (x) { /* fine */ } }).catch(() => toast('Full screen is not available here'));
+          else if (req) Promise.resolve(req.call(de, { navigationUI: 'hide' })).catch(() => toast('Full screen is not available here'));
           else toast(IOS ? 'On iPhone: Share, then Add to Home Screen' : 'Full screen is not available here');
         } catch (e) { toast('Full screen is not available here'); }
       } break;
@@ -3531,9 +3538,9 @@ const UI = (() => {
     cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = autoOn(s);
-    applyRot();
     $('touch').classList.toggle('auto', auto);
-    $('touch').classList.toggle('pedals', s.play === 'land');
+    document.documentElement.classList.toggle('touch', !!touchMode);
+    applyRot();
     $('touch').hidden = !touchMode;
     $('touch').classList.toggle('slide', s.steer === 'slide');
     $('h-reset').hidden = !touchMode;
@@ -3690,12 +3697,10 @@ const UI = (() => {
   const LX = (e) => ROT.on ? e.clientY : e.clientX, LY = (e) => ROT.on ? innerWidth - e.clientX : e.clientY;
   const LR = (r) => ROT.on ? { left: r.top, right: r.bottom, top: innerWidth - r.right, bottom: innerWidth - r.left } : r;
   function applyRot() {
-    const st = $('stage'), want = set().play === 'land' && innerHeight > innerWidth;
-    ROT.on = want; document.documentElement.classList.toggle('rot', want);
-    if (want) { st.style.width = innerHeight + 'px'; st.style.height = innerWidth + 'px'; st.style.left = innerWidth + 'px'; }
-    else { st.style.width = st.style.height = st.style.left = ''; }
+    // pedals when you drive the throttle yourself with the phone held sideways
+    $('touch').classList.toggle('pedals', !autoOn(set()) && innerWidth > innerHeight);
   }
-  const autoOn = (s) => s.play === 'land' ? false : (s.auto == null ? touchMode : !!s.auto);
+  const autoOn = (s) => s.auto == null ? touchMode : !!s.auto;
   function bindInput() {
     window.addEventListener('resize', applyRot);
     for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, () => Audio2.init(), { capture: true, passive: true });
@@ -3723,7 +3728,7 @@ const UI = (() => {
     const steerIds = {};
     const steerAt = (x) => { const l = LR($('t-left').getBoundingClientRect()), r = LR($('t-right').getBoundingClientRect()); const mid = (l.right + r.left) / 2; return x < mid ? 'left' : 'right'; };
     const refreshSteer = () => { tb.left = tb.right = 0; for (const id in steerIds) tb[steerIds[id]] = 1; $('t-left').classList.toggle('on', !!tb.left); $('t-right').classList.toggle('on', !!tb.right); };
-    for (const id of ['t-left', 't-right']) {
+    for (const id of ['t-steerzone', 't-left', 't-right']) {
       const el = $(id);
       el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); });
       el.addEventListener('pointermove', (e) => { if (steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); } });
