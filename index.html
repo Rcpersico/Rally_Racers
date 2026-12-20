@@ -4013,4 +4013,18 @@ if (location.hash.startsWith('#gallery')) runGallery();
 
 </script>
 
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script></body></html>
+<script>
+// offline cache + automatic updates: check for a new version on launch and whenever the app comes back to the screen;
+// when one has been installed, reload into it, unless a stage is being driven (then at the next menu)
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then((r) => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+    }).catch(() => {});
+    let had = !!navigator.serviceWorker.controller, pending = false;
+    const go = () => { try { if (window.__dbg && __dbg.G && __dbg.G.state === 'race') { pending = true; return; } } catch (e) {} location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) go(); had = true; });
+    setInterval(() => { if (pending) go(); }, 1500);
+  });
+}
+</script></body></html>
