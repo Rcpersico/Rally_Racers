@@ -209,29 +209,31 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #touch.auto #t-brake{right:calc(var(--gr) + 2px);width:96px;height:96px}
 #touch.auto #t-hb{right:calc(var(--gr) + 15px);bottom:calc(var(--sb) + 138px)}
 @media (max-height:480px){.tb{width:76px;height:76px}#t-right{left:calc(var(--gl) + 88px)}#t-brake{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 18px)}#t-gas,#t-left,#t-right{bottom:calc(var(--sb) + 18px)}#t-hb{right:calc(var(--gr) + 94px);bottom:calc(var(--sb) + 104px);width:64px;height:64px}#touch.auto #t-brake{width:84px;height:84px;bottom:calc(var(--sb) + 18px)}#touch.auto #t-hb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 112px)}#h-map{display:none}}
-@media (max-width:420px){#touch:not(.auto) .tb{width:78px;height:78px}#touch:not(.auto) #t-right{left:calc(var(--gl) + 84px)}#touch:not(.auto) #t-brake{right:calc(var(--gr) + 86px)}#touch:not(.auto) #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 118px);width:66px;height:66px}}
-@media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
+@media (max-width:420px){html:not(.rot) #touch:not(.auto) .tb{width:78px;height:78px}html:not(.rot) #touch:not(.auto) #t-right{left:calc(var(--gl) + 84px)}html:not(.rot) #touch:not(.auto) #t-brake{right:calc(var(--gr) + 86px)}html:not(.rot) #touch:not(.auto) #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 118px);width:66px;height:66px}}
+@media (max-width:420px){html:not(.rot) #h-time,html:not(.rot) #h-speed{font-size:34px}html:not(.rot) .pn{font-size:28px}html:not(.rot) .pn svg{width:36px;height:36px}html:not(.rot) #h-notes{top:calc(var(--st) + 112px)}html:not(.rot) #h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}html:not(.rot) #h-map{top:calc(var(--st) + 172px)}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
 @media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}}
 /* ---- Rally Racers: phone layout ---- */
-@media (max-width:480px){
-.bar h2{font-size:26px}
-.btn{font-size:22px;padding:12px 14px}
-.btn.sm{font-size:17px;padding:8px 8px}
-.tmenu .btn.go{font-size:30px}
-.tmenu .row{gap:8px}
-.logo h1{font-size:clamp(64px,24vw,150px)}
-.logo .dust i:nth-child(1){width:18vw}
-.logo .plate{font-size:clamp(22px,6.4vw,40px);padding:5px 16px 6px}
-.logo p{font-size:15px}
-.stg{flex-wrap:wrap;gap:10px}
-.stg canvas{width:62px;height:62px}
-.stg b{font-size:24px}
-.stg .best{font-size:18px}
-.stg > .btn{flex:1 1 100%}
-.gar{grid-template-columns:minmax(0,1fr);gap:8px}
-}
+@media (max-width:480px){html:not(.rot) .bar h2{font-size:26px}html:not(.rot) .btn{font-size:22px;padding:12px 14px}html:not(.rot) .btn.sm{font-size:17px;padding:8px 8px}html:not(.rot) .tmenu .btn.go{font-size:30px}html:not(.rot) .tmenu .row{gap:8px}html:not(.rot) .logo h1{font-size:clamp(64px,24vw,150px)}html:not(.rot) .logo .dust i:nth-child(1){width:18vw}html:not(.rot) .logo .plate{font-size:clamp(22px,6.4vw,40px);padding:5px 16px 6px}html:not(.rot) .logo p{font-size:15px}html:not(.rot) .stg{flex-wrap:wrap;gap:10px}html:not(.rot) .stg canvas{width:62px;height:62px}html:not(.rot) .stg b{font-size:24px}html:not(.rot) .stg .best{font-size:18px}html:not(.rot) .stg > .btn{flex:1 1 100%}html:not(.rot) .gar{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media (max-height:480px) and (orientation:landscape){.tmenu .row{gap:6px}.tmenu .btn.sm{font-size:16px;padding:8px 6px}.tmenu{max-width:380px}}
+
+/* landscape play style: the whole game turned sideways when the phone is held upright */
+html.rot .tb{width:76px;height:76px}html.rot #t-right{left:calc(var(--gl) + 88px)}html.rot #t-brake{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 18px)}html.rot #t-gas,html.rot #t-left,html.rot #t-right{bottom:calc(var(--sb) + 18px)}html.rot #t-hb{right:calc(var(--gr) + 94px);bottom:calc(var(--sb) + 104px);width:64px;height:64px}html.rot #touch.auto #t-brake{width:84px;height:84px;bottom:calc(var(--sb) + 18px)}html.rot #touch.auto #t-hb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 112px)}html.rot #h-map{display:none}html.rot #s-title{flex-direction:row;align-items:flex-end;gap:20px}html.rot .logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}html.rot .logo h1{font-size:clamp(56px,30vw,120px)}html.rot .logo p{font-size:14px;margin-top:8px}html.rot .tmenu{max-width:360px;padding-left:0}html.rot .tmenu .btn.go{font-size:28px;min-height:58px}html.rot .rtime .big{font-size:56px}html.rot .rtime{padding:8px 14px 10px}html.rot .tmenu .row{gap:6px}html.rot .tmenu .btn.sm{font-size:16px;padding:8px 6px}html.rot .tmenu{max-width:380px}
+html.rot #stage{inset:auto;top:0;transform-origin:0 0;transform:rotate(90deg);
+  --gl:max(16px,env(safe-area-inset-top,0px));--gr:max(16px,env(safe-area-inset-bottom,0px));--st:0px;--sb:0px}
+html.rot .scroll,html.rot .dlg{touch-action:auto}
+/* pedals */
+#touch.pedals .tb{border-radius:16px}
+#touch.pedals #t-gas{display:grid;right:calc(var(--gr) + 2px);bottom:calc(var(--sb) + 14px);width:92px;height:min(64%,240px);align-content:end;padding-bottom:16px;
+  background:linear-gradient(to top,rgba(70,217,138,.6) calc(var(--g,0) * 100%),rgba(13,15,21,.42) 0)}
+#touch.pedals #t-gas.on{border-color:#fff;background:linear-gradient(to top,rgba(70,217,138,.75) calc(var(--g,0) * 100%),rgba(13,15,21,.5) 0)}
+#touch.pedals #t-gas::before{content:'';position:absolute;left:14px;right:14px;top:14px;height:40%;border-radius:8px;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.28) 0 3px,transparent 3px 11px);pointer-events:none}
+#touch.pedals #t-brake{right:calc(var(--gr) + 104px);bottom:calc(var(--sb) + 14px);width:92px;height:118px}
+#touch.pedals #t-hb{right:calc(var(--gr) + 116px);bottom:calc(var(--sb) + 142px);width:68px;height:68px;border-radius:50%}
+#touch.pedals #t-left{bottom:calc(var(--sb) + 14px)}#touch.pedals #t-right{bottom:calc(var(--sb) + 14px)}
+#touch.pedals .tb span{font-size:11px}
+.tip{font-size:13px;font-weight:600;color:var(--sun);margin-top:6px}
 /* slide steering: a wide strip for the left thumb */
 #t-zone{position:absolute;left:0;bottom:0;width:58%;height:42%;pointer-events:auto;touch-action:none;display:none}
 #touch.slide #t-zone{display:block}
@@ -2942,10 +2944,17 @@ const Audio2 = (() => {
   let ac = null, master, engGain, engFilt, o1, o2, o3, skidGain, skidFilt, rollGain, rollFilt, ambGain, ambFilt, crowdGain, musGain, noiseBuf;
   let vol = 0.8, musicOn = true, musicTimer = null, musStep = 0, musNext = 0, musWanted = false, ready = false;
   const A = {};
+  function unlock() {
+    // iPhone: a one-sample sound played inside a tap wakes the audio up
+    try { const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } catch (e) { /* fine */ }
+  }
   function init() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    // play through the iPhone's silent switch, like a game app
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* older phones */ }
+    if (ac) { if (ac.state !== 'running') { try { ac.resume(); } catch (e) { /* fine */ } unlock(); } return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    try { ac = new AC(); } catch (e) { return; }
+    try { ac = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ac = new AC(); } catch (x) { return; } }
+    unlock(); if (ac.state !== 'running') { try { ac.resume(); } catch (e) { /* fine */ } }
     master = ac.createGain(); master.gain.value = vol;
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5;
     master.connect(comp); comp.connect(ac.destination);
@@ -3061,7 +3070,7 @@ const Audio2 = (() => {
     } else if ((!on || !musicOn) && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
   };
   A.setMusic = (on) => { musicOn = !!on; A.music(musWanted); };
-  A.suspend = (s) => { if (ac) { if (s) ac.suspend(); else ac.resume(); } };
+  A.suspend = (s) => { if (ac) { try { if (s) ac.suspend(); else ac.resume(); } catch (e) { /* fine */ } } };
   // co-driver
   // The voice is the device's own speech voice. Pick the best English one it has, preferring British male voices.
   let voiceOn = true, voice = null, primed = false, lastSay = 0;
@@ -3373,7 +3382,7 @@ const UI = (() => {
         '<p>Seven countries, twenty-one stages, six cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
-        '<div class="tstat"><span><b>' + drove + '</b>/21 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
+        '<div class="tstat"><span><b>' + drove + '</b>/21 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div>' + (IOS && !STANDALONE ? '<div class="tip">For full screen: tap Share, then Add to Home Screen</div>' : '') + '</div></section>';
     },
     rallies() {
       const sb = seasonBoard();
@@ -3418,25 +3427,28 @@ const UI = (() => {
       const s = set(), seg = (key, opts) => '<div class="seg">' + opts.map(o => '<button data-a="set" data-k="' + key + '" data-v="' + o[0] + '" class="' + (String(s[key]) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
       const auto = s.auto == null ? (touchMode ? 1 : 0) : s.auto;
       return '<section class="screen">' + bar('Settings', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set">' +
+        '<div class="panel opt"><div><b>Play style</b><span>Upright: hold the phone upright, the car can accelerate by itself. Landscape: the game turns sideways, even with rotation lock on, and you drive with gas and brake pedals</span></div><div class="seg">' + [['up', 'Upright'], ['land', 'Landscape']].map(o => '<button data-a="set" data-k="play" data-v="' + o[0] + '" class="' + ((s.play || 'up') === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Volume</b></div><input id="vol" type="range" min="0" max="1" step="0.05" value="' + s.vol + '" aria-label="Volume"></div>' +
         '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Touch steering</b><span>Arrows: two buttons. Slide: put your thumb down low on the left and slide it</span></div>' + seg('steer', [['pads', 'Arrows'], ['slide', 'Slide']]) + '</div>' +
-        '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        (s.play === 'land' ? '<div class="panel opt"><div><b>Auto accelerate</b><span>Off in Landscape: you drive with the gas pedal</span></div></div>' : '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>') +
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
+        (STANDALONE ? '<div class="panel opt"><div><b>Full screen</b><span>On: you opened the game from your Home Screen</span></div></div>'
+          : IOS ? '<div class="panel opt"><div><b>Full screen</b><span>iPhone browsers can\'t hide their bars. In Safari tap Share, then Add to Home Screen, and open Rally Racers from its icon: it runs full screen, works offline and keeps your progress</span></div></div>'
+          : '<div class="panel opt"><div><b>Full screen</b><span>Hides the browser bars. On phones you can also add the game to your Home Screen</span></div><button class="btn sm" data-a="full">Toggle</button></div>') +
         (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Erase progress</b><span>' + (confirmReset ? 'This deletes every time, medal, car and credit.' : 'Start the championship again from nothing') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Erase</button>' : '<button class="btn sm" data-a="askerase">Erase</button>') + '</div>') +
         '<p class="note" style="padding:6px 14px">Progress saves in this browser after every stage' + (Save.cloud && Save.cloud.on ? ', and to your Claude account so other devices can pick it up.' : '.') + '</p></div></div></section>';
     },
     help(stageId) {
-      const auto = set().auto == null ? touchMode : !!set().auto;
+      const auto = autoOn(set());
       return '<section class="screen"><div class="panel dlg"><h2>How to drive</h2>' +
-        (touchMode ? '<div class="keys">' + (set().steer === 'slide' ? '<kbd>Left thumb</kbd><span>Steer. Put it down low on the left and slide it. Further slides steer harder</span>' : '<kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span>') + '<kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : '<kbd>Gas</kbd><span>Accelerate</span>') + '</div>'
+        (touchMode ? '<div class="keys">' + (set().steer === 'slide' ? '<kbd>Left thumb</kbd><span>Steer. Put it down low on the left and slide it. Further slides steer harder</span>' : '<kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span>') + '<kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : (set().play === 'land' ? '<kbd>Gas pedal</kbd><span>Hold to accelerate. The higher your thumb, the more throttle</span>' : '<kbd>Gas</kbd><span>Accelerate</span>')) + '</div>'
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>R</kbd><span>Put the car back on the road</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>A gamepad works too.</p>') +
         '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
     },
@@ -3495,7 +3507,15 @@ const UI = (() => {
       case 'askerase': confirmReset = true; show('settings'); break;
       case 'noerase': confirmReset = false; show('settings'); break;
       case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progress erased'); break;
-      case 'full': try { if (document.fullscreenElement) document.exitFullscreen(); else $('stage').requestFullscreen().catch(() => toast('Full screen is not available here')); } catch (e) { toast('Full screen is not available here'); } break;
+      case 'full': {
+        const de = document.documentElement, fe = document.fullscreenElement || document.webkitFullscreenElement;
+        const req = de.requestFullscreen || de.webkitRequestFullscreen;
+        try {
+          if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+          else if (req) Promise.resolve(req.call(de, { navigationUI: 'hide' })).then(() => { try { if (set().play === 'land' && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (x) { /* fine */ } }).catch(() => toast('Full screen is not available here'));
+          else toast(IOS ? 'On iPhone: Share, then Add to Home Screen' : 'Full screen is not available here');
+        } catch (e) { toast('Full screen is not available here'); }
+      } break;
       case 'drive': Audio2.click(); if (!Save.d.seen.help) show('help', v); else startStage(v); break;
       case 'go': Save.d.seen.help = 1; Save.store(); startStage(v); break;
       case 'resume': resume(); break;
@@ -3510,8 +3530,10 @@ const UI = (() => {
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
     cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
-    const auto = s.auto == null ? touchMode : !!s.auto;
+    const auto = autoOn(s);
+    applyRot();
     $('touch').classList.toggle('auto', auto);
+    $('touch').classList.toggle('pedals', s.play === 'land');
     $('touch').hidden = !touchMode;
     $('touch').classList.toggle('slide', s.steer === 'slide');
     $('h-reset').hidden = !touchMode;
@@ -3652,9 +3674,9 @@ const UI = (() => {
     if (edge(0) && screen && screen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
   }
   U.readInput = (inp) => {
-    const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
+    const s = set(), auto = autoOn(s);
     let steer = (keys.right || tb.right ? 1 : 0) - (keys.left || tb.left ? 1 : 0);
-    let brk = keys.down || tb.brake ? 1 : 0, thr = keys.up || tb.gas ? 1 : 0, hb = !!(keys.hb || tb.hb);
+    let brk = keys.down || tb.brake ? 1 : 0, thr = keys.up ? 1 : tb.gas ? (tb.gasA || 1) : 0, hb = !!(keys.hb || tb.hb);
     if (pad.on) { if (Math.abs(pad.steer) > Math.abs(steer)) steer = clamp(pad.steer, -1, 1); thr = Math.max(thr, pad.thr); brk = Math.max(brk, pad.brk); hb = hb || pad.hb; }
     if (tb.slideOn) steer = tb.slide;
     if (auto && !brk && !hb) thr = 1;
@@ -3662,7 +3684,22 @@ const UI = (() => {
     inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb;
   };
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb' };
+  const STANDALONE = !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
+  const IOS = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && /Mobile/.test(navigator.userAgent));
+  const ROT = { on: false };
+  const LX = (e) => ROT.on ? e.clientY : e.clientX, LY = (e) => ROT.on ? innerWidth - e.clientX : e.clientY;
+  const LR = (r) => ROT.on ? { left: r.top, right: r.bottom, top: innerWidth - r.right, bottom: innerWidth - r.left } : r;
+  function applyRot() {
+    const st = $('stage'), want = set().play === 'land' && innerHeight > innerWidth;
+    ROT.on = want; document.documentElement.classList.toggle('rot', want);
+    if (want) { st.style.width = innerHeight + 'px'; st.style.height = innerWidth + 'px'; st.style.left = innerWidth + 'px'; }
+    else { st.style.width = st.style.height = st.style.left = ''; }
+  }
+  const autoOn = (s) => s.play === 'land' ? false : (s.auto == null ? touchMode : !!s.auto);
   function bindInput() {
+    window.addEventListener('resize', applyRot);
+    for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, () => Audio2.init(), { capture: true, passive: true });
+    if (window.visualViewport) visualViewport.addEventListener('resize', applyRot);
     window.addEventListener('keydown', (e) => {
       const k = KEYMAP[e.code];
       const racing = G.state === 'race';
@@ -3684,12 +3721,12 @@ const UI = (() => {
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) touchMode = true;
     // steering pad: one thumb can slide between the two arrows
     const steerIds = {};
-    const steerAt = (x) => { const l = $('t-left').getBoundingClientRect(), r = $('t-right').getBoundingClientRect(); const mid = (l.right + r.left) / 2; return x < mid ? 'left' : 'right'; };
+    const steerAt = (x) => { const l = LR($('t-left').getBoundingClientRect()), r = LR($('t-right').getBoundingClientRect()); const mid = (l.right + r.left) / 2; return x < mid ? 'left' : 'right'; };
     const refreshSteer = () => { tb.left = tb.right = 0; for (const id in steerIds) tb[steerIds[id]] = 1; $('t-left').classList.toggle('on', !!tb.left); $('t-right').classList.toggle('on', !!tb.right); };
     for (const id of ['t-left', 't-right']) {
       const el = $(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } steerIds[e.pointerId] = steerAt(e.clientX); refreshSteer(); });
-      el.addEventListener('pointermove', (e) => { if (steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(e.clientX); refreshSteer(); } });
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); });
+      el.addEventListener('pointermove', (e) => { if (steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); } });
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { delete steerIds[e.pointerId]; refreshSteer(); });
     }
     for (const [id, k] of [['t-brake', 'brake'], ['t-gas', 'gas'], ['t-hb', 'hb']]) {
@@ -3702,9 +3739,20 @@ const UI = (() => {
       const z = $('t-zone'), knob = $('t-knob'); let pid = null, x0 = 0;
       const RANGE = 62;
       const upd = (x) => { const v = clamp((x - x0) / RANGE, -1, 1); tb.slide = Math.sign(v) * Math.pow(Math.abs(v), 1.25); knob.style.transform = 'translateX(' + (v * 64) + 'px)'; };
-      z.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (pid != null) return; pid = e.pointerId; x0 = e.clientX; try { z.setPointerCapture(pid); } catch (x) { /* fine */ } tb.slideOn = true; z.classList.add('on'); upd(e.clientX); });
-      z.addEventListener('pointermove', (e) => { if (e.pointerId === pid) upd(e.clientX); });
+      z.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (pid != null) return; pid = e.pointerId; x0 = LX(e); try { z.setPointerCapture(pid); } catch (x) { /* fine */ } tb.slideOn = true; z.classList.add('on'); upd(LX(e)); });
+      z.addEventListener('pointermove', (e) => { if (e.pointerId === pid) upd(LX(e)); });
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(ev, (e) => { if (e.pointerId !== pid) return; pid = null; tb.slideOn = false; tb.slide = 0; z.classList.remove('on'); knob.style.transform = ''; });
+    }
+    {
+      const gp = $('t-gas');
+      const gasAt = (e) => {
+        if (!$('touch').classList.contains('pedals')) { tb.gasA = 1; return; }
+        const r = LR(gp.getBoundingClientRect()), f = clamp((LY(e) - r.top) / Math.max(1, r.bottom - r.top), 0, 1);
+        tb.gasA = clamp(0.3 + (1 - f) * 1.25, 0.3, 1); gp.style.setProperty('--g', tb.gasA.toFixed(3));
+      };
+      gp.addEventListener('pointerdown', gasAt);
+      gp.addEventListener('pointermove', (e) => { if (tb.gas) gasAt(e); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) gp.addEventListener(ev, () => { tb.gasA = 1; gp.style.setProperty('--g', 0); });
     }
     $('stage').addEventListener('contextmenu', (e) => e.preventDefault());
     // keep the phone screen awake while racing
@@ -3847,7 +3895,7 @@ function frame(now) {
 
 function boot() {
   V.cv = document.getElementById('game');
-  const rs = () => { const r = V.cv.parentElement.getBoundingClientRect(); resizeView(Math.max(200, r.width), Math.max(200, r.height), Math.min(3, window.devicePixelRatio || 1)); if (hasUI) UI.resize(); };
+  const rs = () => { const pe = V.cv.parentElement, r = { width: pe.clientWidth, height: pe.clientHeight }; resizeView(Math.max(200, r.width), Math.max(200, r.height), Math.min(3, window.devicePixelRatio || 1)); if (hasUI) UI.resize(); };
   window.addEventListener('resize', rs); rs();
   if (window.ResizeObserver) new ResizeObserver(rs).observe(V.cv.parentElement);
   if (hasUI) UI.boot();
