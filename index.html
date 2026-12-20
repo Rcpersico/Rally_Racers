@@ -257,15 +257,15 @@ html.touch #touch:not(.auto) #t-hb.tb{right:calc(var(--gr) + var(--b) + 12px);bo
 html.touch #h-surf{bottom:calc(var(--sb) + var(--a) + 30px)}
 }
 @media (orientation:landscape){
-html.touch{--a:min(128px,32vh);--b:min(136px,34vh);--pw:min(124px,15vw);--bh:min(40vh,160px)}
+html.touch{--a:min(128px,32vh);--b:min(136px,34vh);--pw:min(124px,15vw);--gh:min(62vh,260px)}
 html.touch #touch #t-left.tb,html.touch #touch #t-right.tb{width:var(--a);height:var(--a);bottom:calc(var(--sb) + 14px)}
 html.touch #touch #t-left.tb{left:var(--gl)}
 html.touch #touch #t-right.tb{left:calc(var(--gl) + var(--a) + 10px)}
 html.touch #touch.auto #t-brake.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:min(140px,17vw);height:min(62vh,260px)}
 html.touch #touch.auto #t-hb.tb{right:calc(var(--gr) + min(140px,17vw) + 14px);bottom:calc(var(--sb) + 14px);width:min(128px,33vh);height:min(128px,33vh)}
-html.touch #touch.pedals #t-gas.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--pw);height:min(62vh,260px)}
-html.touch #touch.pedals #t-brake.tb{right:calc(var(--gr) + var(--pw) + 12px);bottom:calc(var(--sb) + 14px);width:var(--pw);height:var(--bh)}
-html.touch #touch.pedals #t-hb.tb{right:calc(var(--gr) + var(--pw) * 2 + 24px);bottom:calc(var(--sb) + 14px);width:min(124px,32vh);height:min(124px,32vh)}
+html.touch #touch.pedals #t-gas.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--pw);height:var(--gh)}
+html.touch #touch.pedals #t-brake.tb{right:calc(var(--gr) + var(--pw) + 12px);bottom:calc(var(--sb) + 14px);width:var(--pw);height:calc((var(--gh) - 6px) * .58)}
+html.touch #touch.pedals #t-hb.tb{right:calc(var(--gr) + var(--pw) + 12px);bottom:calc(var(--sb) + 20px + (var(--gh) - 6px) * .58);width:var(--pw);height:calc((var(--gh) - 6px) * .42)}
 html.touch #h-reset{right:calc(var(--gr) + 64px)}
 html.touch #h-surf{bottom:calc(var(--sb) + var(--a) + 30px)}
 }
@@ -2575,11 +2575,20 @@ function resizeView(cssW, cssH, dpr) {
   let k = Math.max(1, Math.round(cssH / targetH * dpr));
   // narrow phone screens: show at least ~300 game pixels across, so corners come into view in time
   if (portrait) k = Math.max(1, Math.min(k, Math.floor(cssW * dpr / 300)));
+  // "Close" zoom: about a quarter closer. The camera then looks further ahead (see updateCam),
+  // so the same stretch of road ahead stays on screen and there is no less time to react.
+  const k0 = k;
+  if (V.zoomPref !== 1) {
+    k = Math.max(1, Math.round(cssH / (targetH / 1.27) * dpr));
+    if (portrait) k = Math.max(1, Math.min(k, Math.floor(cssW * dpr / 236)));
+    k = Math.max(k, k0);
+  }
+  V.zr = k / k0;
   // two extra pixels each way: the canvas is slid by fractions of a game pixel to scroll smoothly (see camMatrix)
   let W = Math.ceil(cssW * dpr / k) + 2, H = Math.ceil(cssH * dpr / k) + 2;
   while (W * H > 700000) { k++; W = Math.ceil(cssW * dpr / k) + 2; H = Math.ceil(cssH * dpr / k) + 2; }
   V.k = k; V.W = W; V.H = H; V.portrait = portrait;
-  V.ay = Math.round(H * (portrait ? 0.74 : 0.7));
+  V.ay = Math.round(H * Math.min(0.84, (portrait ? 0.74 : 0.7) * (0.6 + 0.4 * (V.zr || 1))));
   const cv = V.cv;
   cv.width = W; cv.height = H;
   cv.style.width = (W * k / dpr) + 'px'; cv.style.height = (H * k / dpr) + 'px';
@@ -2628,9 +2637,11 @@ function updateCam(run, dt, snap) {
     // the car sits on the side of the screen it is coming from, so most of the picture is road ahead
     const f = clamp(car.speed / 140, 0, 1) * (car.vf < 0 ? 0 : 1), phi = -Math.PI / 2 - cam.ang, cs = Math.cos(phi), sn = Math.sin(phi);
     const ux = Math.cos(va), uy = Math.sin(va), dsx = cs * ux - sn * uy, dsy = sn * ux + cs * uy; // travel direction on screen
-    const u = dsx * f * V.W * 0.09, v = ((V.ay - V.H / 2) + dsy * f * V.H * 0.08) / SQ; // close to the middle, a little toward where it came from
+    // close to the middle, a little toward where it came from. Zoomed in, further toward it, so the road ahead visible stays the same
+    const zr = V.zr || 1, cx = clamp(0.72 * zr - 0.63, 0.09, 0.32), cy = clamp(0.71 * zr - 0.63, 0.08, 0.32);
+    const u = dsx * f * V.W * cx, v = ((V.ay - V.H / 2) + dsy * f * V.H * cy) / SQ;
     tx = cs * u + sn * v; ty = -sn * u + cs * v;
-  } else { const la = V.portrait ? 0.16 : 0.24; tx = car.vx * la; ty = car.vy * la; }
+  } else { const la = (V.portrait ? 0.16 : 0.24) * Math.min(1.3, V.zr || 1); tx = car.vx * la; ty = car.vy * la; }
   const lr = cam.fixed ? 1.6 : 2.2;
   cam.lx += (tx - cam.lx) * (snap ? 1 : Math.min(1, dt * lr)); cam.ly += (ty - cam.ly) * (snap ? 1 : Math.min(1, dt * lr));
   cam.x = car.x + cam.lx; cam.y = car.y + cam.ly;
@@ -3467,6 +3478,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
+        '<div class="panel opt"><div><b>Zoom</b><span>Close shows the cars and scenery bigger. The camera looks further ahead, so you see the same road coming</span></div><div class="seg">' + [[2, 'Close'], [1, 'Normal']].map(o => '<button data-a="set" data-k="zoom" data-v="' + o[0] + '" class="' + ((s.zoom || 2) === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Touch steering</b><span>Arrows: two buttons. Slide: put your thumb down low on the left and slide it</span></div>' + seg('steer', [['pads', 'Arrows'], ['slide', 'Slide']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>On: the car drives itself forward, you steer and brake. Off: you control the throttle. With the phone sideways you get a gas pedal: the higher your thumb, the more throttle</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
@@ -3566,6 +3578,7 @@ const UI = (() => {
     cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = autoOn(s);
+    const zp = s.zoom || 2; if (V.zoomPref !== zp) { V.zoomPref = zp; setTimeout(() => window.dispatchEvent(new Event('resize')), 0); }
     $('touch').classList.toggle('auto', auto);
     document.documentElement.classList.toggle('touch', !!touchMode);
     applyRot();
