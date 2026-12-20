@@ -236,11 +236,38 @@ html.rot .scroll,html.rot .dlg{touch-action:auto}
 /* steering: big arrows, and the whole lower-left corner steers too */
 #t-steerzone{position:absolute;left:0;bottom:0;width:min(48%,380px);height:min(50%,320px);pointer-events:auto;touch-action:none}
 #touch.slide #t-steerzone{display:none}
-html.touch #h-surf{bottom:calc(var(--sb) + 132px)}
-#touch #t-left.tb,#touch #t-right.tb{width:104px;height:104px}
-#touch #t-right.tb{left:calc(var(--gl) + 116px)}
-#touch #t-left.tb svg,#touch #t-right.tb svg{width:42px;height:42px}
-@media (max-width:420px){html:not(.rot) #touch:not(.auto):not(.pedals) #t-left.tb,html:not(.rot) #touch:not(.auto):not(.pedals) #t-right.tb{width:92px;height:92px}html:not(.rot) #touch:not(.auto):not(.pedals) #t-right.tb{left:calc(var(--gl) + 100px)}}
+/* big touch controls, sized from the screen so nothing overlaps */
+html.touch #touch .tb span{font-size:13px}
+html.touch #touch #t-left svg,html.touch #touch #t-right svg{width:50px;height:50px}
+html.touch #h-pause{width:56px;height:56px}
+html.touch #h-reset{height:56px;padding:0 14px;font-size:13px}
+html.touch #t-track{width:230px;height:12px;border-radius:6px}
+html.touch #t-knob{width:66px;height:66px;margin:-33px 0 0 -33px}
+@media (orientation:portrait){
+html.touch{--a:min(112px,29vw);--b:min(120px,30vw)}
+html.touch #touch #t-left.tb,html.touch #touch #t-right.tb{width:var(--a);height:var(--a);bottom:calc(var(--sb) + 14px)}
+html.touch #touch #t-left.tb{left:var(--gl)}
+html.touch #touch #t-right.tb{left:calc(var(--gl) + var(--a) + 8px)}
+html.touch #touch.auto #t-brake.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--b);height:var(--b)}
+html.touch #touch.auto #t-hb.tb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + var(--b) + 28px);width:96px;height:96px}
+html.touch #touch:not(.auto) #t-gas.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--b);height:var(--b)}
+html.touch #touch:not(.auto) #t-brake.tb{right:var(--gr);bottom:calc(var(--sb) + var(--b) + 26px);width:var(--b);height:var(--b)}
+html.touch #touch:not(.auto) #t-hb.tb{right:calc(var(--gr) + var(--b) + 12px);bottom:calc(var(--sb) + var(--a) + 30px);width:92px;height:92px}
+html.touch #h-surf{bottom:calc(var(--sb) + var(--a) + 30px)}
+}
+@media (orientation:landscape){
+html.touch{--a:min(128px,32vh);--b:min(136px,34vh);--pw:min(124px,15vw);--bh:min(40vh,160px)}
+html.touch #touch #t-left.tb,html.touch #touch #t-right.tb{width:var(--a);height:var(--a);bottom:calc(var(--sb) + 14px)}
+html.touch #touch #t-left.tb{left:var(--gl)}
+html.touch #touch #t-right.tb{left:calc(var(--gl) + var(--a) + 10px)}
+html.touch #touch.auto #t-brake.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--b);height:var(--b)}
+html.touch #touch.auto #t-hb.tb{right:calc(var(--gr) + var(--b) + 14px);bottom:calc(var(--sb) + 14px);width:min(104px,27vh);height:min(104px,27vh)}
+html.touch #touch.pedals #t-gas.tb{right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--pw);height:min(62vh,260px)}
+html.touch #touch.pedals #t-brake.tb{right:calc(var(--gr) + var(--pw) + 12px);bottom:calc(var(--sb) + 14px);width:var(--pw);height:var(--bh)}
+html.touch #touch.pedals #t-hb.tb{right:calc(var(--gr) + var(--pw) * 2 + 24px);bottom:calc(var(--sb) + 14px);width:min(100px,26vh);height:min(100px,26vh)}
+html.touch #h-reset{right:calc(var(--gr) + 64px)}
+html.touch #h-surf{bottom:calc(var(--sb) + var(--a) + 30px)}
+}
 .tip{font-size:13px;font-weight:600;color:var(--sun);margin-top:6px}
 /* slide steering: a wide strip for the left thumb */
 #t-zone{position:absolute;left:0;bottom:0;width:58%;height:42%;pointer-events:auto;touch-action:none;display:none}
