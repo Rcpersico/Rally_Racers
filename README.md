@@ -1,6 +1,6 @@
 # Rally Racers
 
-A top-down pixel-art rally game: nine rallies, twenty-seven stages, seven cars, playable in the browser on phones and computers.
+A top-down pixel-art rally game: eleven rallies, thirty-three stages, seven cars, playable in the browser on phones and computers.
 
 **Play:** https://rcpersico.github.io/Rally_Racers/
 

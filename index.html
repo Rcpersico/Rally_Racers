@@ -269,6 +269,7 @@ html.touch #touch.pedals #t-hb.tb{right:calc(var(--gr) + var(--pw) + 12px);botto
 html.touch #h-reset{right:calc(var(--gr) + 64px)}
 html.touch #h-surf{bottom:calc(var(--sb) + var(--a) + 30px)}
 }
+.rhead .in .tag.pace{margin-left:6px;letter-spacing:1px;color:#f6c42d}
 .tip{font-size:13px;font-weight:600;color:var(--sun);margin-top:6px}
 /* slide steering: a wide strip for the left thumb */
 #t-zone{position:absolute;left:0;bottom:0;width:58%;height:42%;pointer-events:auto;touch-action:none;display:none}
@@ -1569,6 +1570,138 @@ FLAGS.is = [[0x2456a9, 0xd0362e, 0x2456a9], 0];
 FLAGS.fr = [[0x2456a9, 0xf5f5f5, 0xd0362e], 1];
 for (const k of ['is', 'fr']) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
 
+// ---- Indonesia and Chile ----
+// ----- Indonesia -----
+for (let i = 0; i < 3; i++) def('jungle' + i, { N: 24, col: 2.8, grain: 0.05 }, () => vBroad({ r: 10 + i * 2, h: 24 + i * 3, cr: 8 + i, tr: 1.8, trunk: 0x6a5a44, c: [[0x1f5a2c, 0x2a6e34, 0x3f8a3e], [0x24603a, 0x317444, 0x4a9050], [0x2a5a26, 0x3a7030, 0x58903c]][i], seed: 500 + i, blobs: 5 }));
+def('banyan', { N: 24, col: 5, grain: 0.05 }, () => {
+  const v = vBroad({ r: 13, h: 30, cr: 8, tr: 3.2, trunk: 0x6e6252, c: [0x24582c, 0x2f6a34, 0x46863e], seed: 510, blobs: 7 });
+  // aerial roots hanging down from the crown
+  const c = v.sx / 2, rnd = mulberry32(511);
+  for (let k = 0; k < 16; k++) { const a = rnd() * TAU, d = 4 + rnd() * 8; for (let z = 0; z < 22; z++) v.set(c + Math.cos(a) * d, c + Math.sin(a) * d, z, 0x7a6c58); }
+  return v;
+});
+for (let i = 0; i < 2; i++) def('banana' + i, { N: 16, col: 1.5 }, () => {
+  const v = new Vox(16, 16, 14), rnd = mulberry32(520 + i);
+  v.cyl(8, 8, 0, 7, 1.1, 0x6a7a3a);
+  for (let k = 0; k < 7; k++) {
+    const a = k / 7 * TAU + rnd() * 0.4, len = 6 + rnd() * 2;
+    for (let d = 0; d <= len * 2; d++) { const t = d / 2, z = 7 + t * 0.8 - t * t * 0.09; v.set(8 + Math.cos(a) * t, 8 + Math.sin(a) * t, z, t > len - 1.5 ? 0x9ac64e : (k % 2 ? 0x5a9a3a : 0x6fb044)); v.set(8 + Math.cos(a) * t - Math.sin(a), 8 + Math.sin(a) * t + Math.cos(a), z, 0x4f8a34); }
+  }
+  if (i) { v.ell(9, 7, 6, 1.4, 1.4, 1.6, 0x8a3a5a); v.set(9, 7, 4, 0xd9b451); }
+  return v;
+});
+def('fern_trop', { N: 16, shadow: false }, () => vGrass({ h: 6, n: 12, spread: 5, c: [0x3f8a3e, 0x2f6e34], seed: 525 }));
+// the temple: a stepped stone pyramid ringed with little bell stupas
+def('candi', { N: 48, col: 15, grain: 0.06 }, () => {
+  const v = new Vox(40, 40, 30), st = speck([[0x6a6a62, 3], [0x7c7a70, 4], [0x8e8a7e, 2], [0x5f7a4a, 1]], 530);
+  for (let k = 0; k < 5; k++) v.box(2 + k * 3, 2 + k * 3, k * 3, 38 - k * 3, 38 - k * 3, k * 3 + 3, st);
+  for (let k = 1; k < 4; k++) { const e = 2 + k * 3 + 1, n = 6 - k; for (let j = 0; j <= n; j++) { const u = e + j * (36 - 2 * e) / n; for (const [x, y] of [[u, e], [u, 40 - e], [e, u], [40 - e, u]]) { v.ell(x, y, k * 3, 1.5, 1.5, 1.8, st); v.set(x, y, k * 3 + 2, 0x7c7a70); } } }
+  v.ell(20, 20, 15, 4.5, 4.5, 5, st); v.cyl(20, 20, 19, 25, t => 1.6 - t * 1.2, 0x7c7a70);
+  for (const [x, y] of [[20, 1], [20, 38]]) v.box(x - 2, y, 0, x + 2, y + 1, 12, 0x5a5a52); // stairs
+  return v;
+});
+// a Balinese split gate: two halves of one tower, cut down the middle
+def('split_gate', { N: 48, col: 0 }, () => {
+  const v = new Vox(6, 34, 26), br = speck([[0xa8583a, 4], [0x8a4a30, 3], [0x6a6a62, 1]], 535);
+  for (const y0 of [0, 21]) { for (let z = 0; z < 24; z++) { const w = Math.max(1, 6 - Math.floor(z / 4)), d = Math.max(2, 13 - Math.floor(z / 2.2)); const ys = y0 === 0 ? 0 : 13 - d; v.box((6 - w) >> 1, y0 + (y0 === 0 ? 0 : ys), z, ((6 - w) >> 1) + w, y0 + (y0 === 0 ? d : 13), z + 1, z % 4 === 3 ? 0x6a6a62 : br); } }
+  return v;
+});
+def('rumah', { N: 96, col: [12, 9], night: true }, (n) => {
+  const v = vHouse({ w: 20, d: 14, wallH: 7, roof: 'hip', wall: 0x8a6440, roofC: 0x5a3a2a, door: 0x4a2e1c, shutter: 0x3a5a3a, seed: 540, floors: 1 }, n);
+  const big = new Vox(v.sx, v.sy + 4, v.sz + 4);
+  for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x, y, z, v.col(x, y, z), v.get(x, y, z));
+  big.box(1, v.sy, 0, v.sx - 1, v.sy + 4, 1, 0x7a5434); // terrace
+  for (const x of [1, v.sx - 2]) big.box(x, v.sy + 3, 1, x + 1, v.sy + 4, 7, 0x6a4430);
+  big.box(0, v.sy, 7, v.sx, v.sy + 4, 8, 0x5a3a2a);
+  return big;
+});
+def('warung', { N: 96, col: [8, 6], night: true }, (n) => {
+  const v = new Vox(18, 14, 10), cols = [0xd9483b, 0xf2c230, 0x2f7fd0, 0x3fa66b, 0xf08a2c];
+  v.box(1, 1, 0, 17, 9, 6, 0xd8c8a0); v.box(2, 9, 0, 16, 12, 3, 0x6a4a30);
+  for (let x = 2; x < 16; x += 2) v.set(x, 10, 3, cols[x % 5]), v.set(x + 1, 11, 3, cols[(x + 2) % 5]);
+  v.box(0, 0, 6, 18, 13, 7, (x, y) => (x >> 1) % 2 ? 0xa8b0b8 : 0x8a9098); // tin roof over the counter
+  if (n) v.set(9, 9, 5, 0xffd77a, 2);
+  return v;
+});
+def('duck', { N: 32, col: 0, shadow: false, knock: false }, () => vQuad({ L: 3, W: 2, leg: 1, h: 3, neck: 2, lean: 0.2, body: 0xf2efe6, legC: 0xe09a2c, head: 0xf2efe6, headL: 2, headH: 1, extra: (v, x0, y0, hx, hz) => { v.set(hx + 2, y0, hz, 0xe09a2c); } }));
+def('macaque', { N: 32, col: 0, shadow: false }, () => vQuad({ L: 4, W: 2, leg: 2, h: 4, neck: 1, lean: 0.3, body: 0x8a7a64, head: 0xc89a80, headL: 2, headH: 2, extra: (v, x0, y0) => { v.box(x0 - 1, y0, 3, x0, y0 + 1, 6, 0x8a7a64); } }));
+// a volcano: a big cone with a crater; frames _a/_b make the smoke roll, and the cold one wears snow
+function vVolcano(o, f) {
+  const R = 44, S = R * 2 + 4, H = 42, v = new Vox(S, S, H + (o.smoke ? 22 : 2)), c = S / 2, rnd = mulberry32(560 + f);
+  const rock = speck([[o.c[0], 3], [o.c[1], 4], [o.c[2], 2]], 561);
+  for (let z = 0; z < H; z++) {
+    const t = z / H, r = R * (1 - t) + 6 * t;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = x + 0.5 - c, dy = y + 0.5 - c, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+      const rr = r + Math.sin(a * 7 + z * 0.2) * (1 - t) * 2.2 + Math.sin(a * 3) * (1 - t) * 1.5;
+      if (d > rr) continue;
+      if (z > H - 4 && d < 4.5) continue; // the crater
+      let col = rock(x, y, z);
+      if (o.snow && t > 0.66 + Math.sin(a * 5) * 0.06) col = hashf(x, y, z) < 0.25 ? 0xdfeaf6 : 0xf7fbff;
+      if (!o.snow && (Math.floor(a * 4 + z * 0.15) % 5 === 0) && t < 0.8) col = shadeCol(col, 0.82); // lava gullies
+      v.set(x, y, z, col);
+    }
+  }
+  if (o.smoke) {
+    for (let z = H - 2; z < H + 21; z++) {
+      const t = (z - H + 2) / 23, r = 2.5 + t * 6, cx = c + t * (f ? 9 : 6) + Math.sin(z * 0.4 + f * 2) * 1.2, cy = c + t * 3;
+      for (let k = 0; k < 3; k++) { const a = rnd() * TAU, d = rnd() * r * 0.5; v.ell(cx + Math.cos(a) * d, cy + Math.sin(a) * d, z, r * 0.7, r * 0.7, 1.2, (x, y, zz) => hashf(x, y, zz + f) < 0.4 ? 0xb8b4b0 : 0xd8d4d0, 3); }
+    }
+  }
+  return v;
+}
+def('volcano_a', { N: 8, col: 40, grain: 0.04 }, () => vVolcano({ c: [0x3a3634, 0x4a4542, 0x5a544e], smoke: 1 }, 0));
+def('volcano_b', { N: 8, col: 40, grain: 0.04 }, () => vVolcano({ c: [0x3a3634, 0x4a4542, 0x5a544e], smoke: 1 }, 1));
+def('volcano_snow', { N: 8, col: 40, grain: 0.04 }, () => vVolcano({ c: [0x7a4a3a, 0x8e5a44, 0xa06a50], snow: 1 }, 0));
+
+// ----- Chile, the Atacama -----
+// cardón cactus: a tall column with arms like a candelabra
+for (let i = 0; i < 2; i++) def('cardon' + i, { N: 24, col: 1.8 }, () => {
+  const v = new Vox(14, 14, 26 + i * 4), g = (x, y, z) => (x + y) % 2 ? 0x5a8a4a : 0x4a7a3e, rnd = mulberry32(570 + i);
+  v.cyl(7, 7, 0, 22 + i * 4, 1.6, g);
+  for (let k = 0; k < 2 + i; k++) { const a = rnd() * TAU, z0 = 7 + k * 4, ex = 7 + Math.cos(a) * 4, ey = 7 + Math.sin(a) * 4; v.line(7, 7, z0, ex, ey, z0 + 1, 0x4a7a3e); v.cyl(ex, ey, z0, z0 + 9 + rnd() * 5, 1.2, g); }
+  v.set(7, 7, 22 + i * 4, 0xe8d8a0);
+  return v;
+});
+for (let i = 0; i < 2; i++) def('saltcone' + i, { N: 1, col: 2.5, knock: true, shadow: false }, () => { const v = new Vox(9, 9, 6 + i); v.cyl(4.5, 4.5, 0, 6 + i, t => 4 - t * 3.6, (x, y, z) => hashf(x, y, z) < 0.2 ? 0xe2ded4 : 0xf6f4ee); return v; });
+// the adobe church of the oasis villages: whitewashed, a squat bell tower, a cactus-wood door
+def('church_cl', { N: 96, col: [8, 13], night: true }, (n) => {
+  const v = vHouse({ w: 14, d: 22, wallH: 9, roof: 'gable', wall: 0xf2eee4, roofC: 0x8a6a4a, door: 0x6a4a2c, seed: 580, floors: 1 }, n);
+  const big = new Vox(v.sx + 2, v.sy + 2, v.sz + 10);
+  for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x, y + 2, z, v.col(x, y, z), v.get(x, y, z));
+  big.box(0, 0, 0, 7, 7, 17, (x, y, z) => (z >= 13 && z <= 14 && (x === 3 || y === 3)) ? 0x2a2a30 : 0xf2eee4);
+  big.box(0, 0, 17, 7, 7, 18, 0xe4ded0); for (let k = 0; k < 3; k++) big.box(1 + k, 1 + k, 18 + k, 6 - k, 6 - k, 19 + k, 0xf2eee4);
+  big.set(3, 3, 21, 0x6a4a2c); big.set(3, 3, 22, 0x6a4a2c); big.set(2, 3, 22, 0x6a4a2c); big.set(4, 3, 22, 0x6a4a2c);
+  return big;
+});
+def('adobe0', { N: 96, col: [10, 7], night: true }, (n) => vHouse({ w: 18, d: 12, wallH: 7, roof: 'flat', wall: 0xc89a6a, roofC: 0xa87a50, door: 0x5a7a8a, seed: 585 }, n));
+def('adobe1', { N: 96, col: [8, 7], night: true }, (n) => vHouse({ w: 14, d: 12, wallH: 7, roof: 'flat', wall: 0xe8dcc4, roofC: 0xc8b89a, door: 0x8a3a2c, seed: 586 }, n));
+def('llama', { N: 32, col: 2.5 }, () => vQuad({ L: 6, W: 3, leg: 5, h: 8, neck: 5, lean: 0.12, body: 0xe8dcc4, legC: 0xd8c8a8, head: 0xe8dcc4, headL: 2, extra: (v, x0, y0, hx, hz) => { v.set(hx, y0, hz + 2, 0x5a4a3a); v.set(hx, y0 + 2, hz + 2, 0x5a4a3a); v.set(hx, y0 + 1, hz - 1, 0xd9483b); v.set(hx, y0 + 1, hz - 2, 0x2f7fd0); } }));
+def('vicuna', { N: 32, col: 2.5 }, () => vQuad({ L: 6, W: 3, leg: 5, h: 8, neck: 4, lean: 0.15, body: 0xc8925a, legC: 0xf0e8d8, head: 0xc8925a, headL: 2, pattern: (x, y, z) => z < 7 ? 0xf0e8d8 : 0xc8925a }));
+// the observatory on the ridge: white domes, slit open to the sky at night
+function vDome(o, n) {
+  const v = new Vox(o.r * 2 + 4, o.r * 2 + 4, o.h + o.r + 2), c = v.sx / 2;
+  v.cyl(c, c, 0, o.h, o.r, (x, y, z) => z === o.h - 1 ? 0xd8dce2 : 0xf2f4f6);
+  v.ell(c, c, o.h, o.r, o.r, o.r, (x, y, z) => 0xf6f8fa);
+  for (let z = o.h; z < o.h + o.r + 1; z++) for (let y = Math.floor(c) - 1; y <= Math.floor(c); y++) for (let x = Math.floor(c); x < v.sx; x++) if (v.get(x, y, z)) v.set(x, y, z, n ? 0x3a4a6a : 0x2a2e36);
+  if (n) v.set(c, c, o.h + o.r - 1, 0xb0c8ff, 2);
+  v.box(Math.floor(c) - 1, v.sy - 3, 0, Math.floor(c) + 2, v.sy - 2, 4, 0x3a3e46);
+  return v;
+}
+def('dome0', { N: 32, col: 9, night: true }, (n) => vDome({ r: 8, h: 8 }, n));
+def('dome1', { N: 32, col: 6, night: true }, (n) => vDome({ r: 5, h: 6 }, n));
+def('dish', { N: 48, col: 4 }, () => { // a radio telescope dish, tilted to the sky
+  const v = new Vox(20, 20, 20);
+  v.box(8, 8, 0, 12, 12, 2, 0xd8dce2); v.cyl(10, 10, 2, 9, 1.6, 0xe8eaee);
+  for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) { const dx = x + 0.5 - 10, dy = y + 0.5 - 10, d = Math.hypot(dx, dy); if (d < 9) { const z = 10 + dx * 0.6 + d * d * 0.03; v.set(x, y, z, d > 8 ? 0xc8ccd4 : 0xf2f4f6); } }
+  v.line(10, 10, 11, 13, 10, 17, 0xa8acb4); v.box(13, 9, 17, 15, 11, 19, 0xa8acb4);
+  return v;
+});
+def('mine_shed', { N: 96, col: [12, 8] }, () => { const v = vHouse({ w: 22, d: 14, wallH: 8, roof: 'gable', wall: 0x9a5a3a, roofC: 0x7a6a5a, door: 0x3a2a20, seed: 590 }, false); return v.paint((x, y, z, c, top) => hashf(x, y, z + 3) < 0.25 ? shadeCol(c, 0.75) : null); });
+FLAGS.id = [[0xd0362e, 0xf5f5f5], 0];
+FLAGS.cl = [[0xf5f5f5, 0xd0362e], 0, 0x2456a9];
+for (const k of ['id', 'cl']) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
+
 // ==== 20_tracks.js ====
 // ---------- surfaces ----------
 // lat: sideways grip, trac: traction under power, drag: rolling resistance, bump: shake
@@ -1584,6 +1717,7 @@ const SURFS = [
   { id: 8, key: 'wood', name: 'Bridge', lat: 0.86, trac: 0.95, drag: 0.04, bump: 0.4, dust: 0 },
   { id: 9, key: 'rough', name: 'Off road', lat: 0.5, trac: 0.6, drag: 0.75, bump: 1, dust: 1 },
   { id: 10, key: 'water', name: 'Water', lat: 0.5, trac: 0.6, drag: 1.4, bump: 0.3, dust: 0 },
+  { id: 11, key: 'salt', name: 'Salt flat', lat: 0.6, trac: 0.88, drag: 0.03, bump: 0.12, dust: 1 },
 ];
 const SURF = {}; SURFS.forEach(s => SURF[s.key] = s.id);
 const STEP = 4;
@@ -1784,7 +1918,13 @@ const STAGE_SCRIPTS = {
  "is3": "r48,194 s160 j r65,65 s65 l52,114 l43,248 s127 r25,176 l73,53 s110 r76,111 s97 l66,64 l70,82 r56,308 r57,100 l80,54 s128 l36,135 s129 l33,40 s108 r95,58 r66,70 s62 l32,58 l64,97 s92 r29,279 r52,288 r46,45 r51,282 s100 c l51,325 s126 s150 g s190 l52,63 l28,249 s136 s50 v240 s240 r83,56 s90 mgeyser_a,r,70 s30 mgeyser_a,r,130 l107,118 s56 l40,62 r105,133 l93,88 s82 r32,64 l28,217 r46,136 s21 l74,45 r41,176 l51,54 r102,105 r30,292 s78 l55,245 s67 l81,62 l51,49 r109,129 l62,72 r52,176 l56,225 s91 c l57,65 l30,61 l37,325 s84 r61,43 s117 r82,135 s51 l46,174 r60,253 s53 mfoss_a,l,140 r41,238 s102 l44,213 s146 s40 x110 l71,104 r46,191 l32,95 r57,254 l83,45 r43,251 r46,63 l32,232 s84 l88,73 s76 r66,77 r69,48 s71 r31,50",
  "fr1": "l81,40 r80,110 s53 l92,48 s105 r96,79 s55 l73,48 r27,319 s32 s30 x110 r44,106 l54,94 l82,63 s122 r169,40 s85 l165,40 s90 i s30 tice s90 ttarmac r116,78 s59 l20,306 r42,92 l30,187 r80,50 l71,49 l47,39 s59 r59,41 l67,47 s84 c r47,38 r73,59 l77,64 s69 r26,295 l70,122 r94,51 s108 l41,42 s33 r99,108 s48 l62,51 s48 s40 x140 mcol_sign,r,40 l20,207 l26,312 l91,56 s125 r175,40 s139 l178,40 s82 r178,40 s78 l49,68 s106 l20,187 s77 c i s30 tice s90 ttarmac r59,56 s30 l37,305 r95,60 r30,105 s62 r63,47 l71,62 l82,69 s127 r170,40 s119 l177,40 s124 r169,40 s123 l168,40 s73 r40,67 l18,226 l17,233 s107 r36,63 s28 l62,52 r53,107 s107 l58,53",
  "fr2": "r89,66 l17,283 s51 l38,161 l61,103 r42,128 s17 r54,246 s156 r71,100 l108,111 s143 l82,47 r34,138 s40 l101,89 s122 i s30 tice s90 ttarmac r27,239 s46 r43,136 r109,92 s27 l80,98 s165 r35,103 s139 s110 g s196 l97,69 r92,61 l99,114 r86,43 l30,54 r43,59 s82 l47,264 l79,112 l60,50 s45 c r100,131 l56,107 s138 r21,223 s65 l74,45 r58,228 s158 r91,124 s120 s40 v260 s260 r39,70 s124 r56,201 s124 r37,215 l93,56 l69,105 r86,80 l40,193 s99 l33,109 s94 c r61,93 l18,206 l97,126 r98,94 l35,162 r76,67 s153 s110 g s196 l74,45 r75,126 l86,62 s124 r102,92 s55 r74,94 s125 l55,312 s28 s40 x110 r38,293 l58,41 l48,108 s135 l46,191 l29,92 r44,135 s124 r40,180 l62,138 l91,130",
- "fr3": "l81,40 r80,110 s53 l92,48 s105 r96,79 s55 l73,48 r27,319 s32 r44,106 l54,94 l82,63 s122 i s30 tice s90 ttarmac r169,40 s85 l165,40 s90 r116,78 s59 l20,306 r42,92 l30,187 r80,50 l71,49 l47,39 s59 r59,41 l67,47 s84 s40 v220 s220 r47,38 r73,59 l77,64 s69 tsnow w46 r26,295 l70,122 r94,51 s108 c l41,42 s33 r99,108 s48 l62,51 s48 l20,207 l26,312 l91,56 s125 s30 x140 r175,40 s139 l178,40 s82 r178,40 s78 ttarmac w44 l49,68 s106 l20,187 s77 r59,56 s30 l37,305 r95,60 r30,105 s62 r63,47 l71,62 l82,69 s127 i s30 tice s90 tsnow r170,40 s119 l177,40 s124 r169,40 s123 c l168,40 s73 r40,67 l18,226 l17,233 s107 tsnow w46 r36,63 s28 l62,52 r53,107 s107 l58,53 r16,214 r23,291 l68,38 s23 r77,82 l46,89 s51 s30 x110 r90,104 r81,64 s70 l178,40 s104 ttarmac w44 r167,40 s108 l168,40 s95 r166,40 s135 s40 v220 s220 l112,82 s97 r79,74 l87,55 s30 r56,108 l35,292 s33 l41,89"
+ "fr3": "l81,40 r80,110 s53 l92,48 s105 r96,79 s55 l73,48 r27,319 s32 r44,106 l54,94 l82,63 s122 i s30 tice s90 ttarmac r169,40 s85 l165,40 s90 r116,78 s59 l20,306 r42,92 l30,187 r80,50 l71,49 l47,39 s59 r59,41 l67,47 s84 s40 v220 s220 r47,38 r73,59 l77,64 s69 tsnow w46 r26,295 l70,122 r94,51 s108 c l41,42 s33 r99,108 s48 l62,51 s48 l20,207 l26,312 l91,56 s125 s30 x140 r175,40 s139 l178,40 s82 r178,40 s78 ttarmac w44 l49,68 s106 l20,187 s77 r59,56 s30 l37,305 r95,60 r30,105 s62 r63,47 l71,62 l82,69 s127 i s30 tice s90 tsnow r170,40 s119 l177,40 s124 r169,40 s123 c l168,40 s73 r40,67 l18,226 l17,233 s107 tsnow w46 r36,63 s28 l62,52 r53,107 s107 l58,53 r16,214 r23,291 l68,38 s23 r77,82 l46,89 s51 s30 x110 r90,104 r81,64 s70 l178,40 s104 ttarmac w44 r167,40 s108 l168,40 s95 r166,40 s135 s40 v220 s220 l112,82 s97 r79,74 l87,55 s30 r56,108 l35,292 s33 l41,89",
+ "id1": "s19 r50,56 l37,68 r98,85 l65,61 s61 l43,112 s121 l53,191 r88,109 s66 l56,252 l91,136 s68 s40 x110 r18,210 r32,68 r69,134 s131 r104,128 s103 l83,129 l29,132 s86 r67,98 s113 s70 f s80 r44,193 l53,276 s115 c l44,49 l37,42 r97,69 l28,220 s35 r66,116 s27 l92,99 s159 l101,70 s27 r56,241 s102 s40 v240 s240 l41,113 s106 r50,42 s45 r86,48 l78,66 s110 l106,86 r38,86 r74,43 s37 r48,302 s31 l38,89 s16 l49,135 s66 c r60,41 s143 r96,52 s139 s70 f s80 l85,55 s63 l66,51 r68,43 l58,118 r37,287 s64 r71,79 l57,290 r47,59 s124 l47,96 s98 mcandi,r,120 r84,133 s19 l24,279 l77,89 s97 l85,70 r45,178 s164 r31,239 r21,177 s56 r38,86 s108 l34,131",
+ "id2": "r85,109 l43,108 l73,61 s59 l48,46 s50 l42,51 s107 j r36,50 r36,243 r47,56 r35,47 s53 l85,48 s56 r72,116 l44,94 s37 r74,38 l96,114 r64,69 l28,187 s86 mbanyan,l,45 r64,85 l98,112 r65,119 l43,93 r44,48 l76,48 s48 r30,300 r67,53 l46,40 r49,120 s54 c l16,284 l37,78 r40,208 l53,61 s69 s60 b s70 l25,308 s62 r87,45 s109 r89,40 s23 l24,273 l79,99 s45 l46,115 s72 r69,98 l26,200 s62 l47,81 s50 mbanyan,r,50 r31,261 s68 l20,172 r18,205 s85 l41,81 s96 r85,48 l64,88 r84,79 s69 r49,43 r68,45 l87,76 l41,58 s32 c l59,123 r43,60 s75 s60 b s70 r38,206 l51,122 s106 j l89,42 s98 r15,173 r31,117 r73,63 r76,56 s50 l56,38 r34,124 s37 l93,92 l63,56 s53 s40 x110 l62,62 r63,109 r84,45 s56 l50,52 l71,48 s68 r18,197 s91 r33,243 l58,46 s31 r94,43 s103 l24,264",
+ "id3": "s132 j l63,41 s30 l64,93 r79,117 s142 r30,115 s138 j r76,45 l73,80 l40,242 l50,207 r76,129 s158 r95,51 s140 j s40 v220 s220 l95,47 r89,123 l65,77 r87,108 s143 j l70,123 r30,57 l54,226 s55 mcandi,l,120 s30 msplit_gate,l,24 r60,222 l43,184 l99,56 s80 c l56,86 s156 l53,69 r94,125 r96,123 l89,69 r51,108 s29 r107,128 s91 tsand w56 l105,111 r99,103 s42 l45,292 s17 l53,323 r95,69 r50,247 l26,137 s90 r32,90 l81,40 l67,82 s77 mvolcano_a,r,140 l57,175 r87,78 s148 s40 x110 j l61,133 r22,311 s151 c r52,82 s46 l63,68 s55 l34,103 r74,69 r65,138 l65,61 l47,67 r37,62 s72 r52,123 s147 j tdirt w48 r50,73 l107,121 r90,53 l54,78 s55 r67,55 l52,85 l56,50 r61,83 r30,59 l61,78 s47 l104,130 s22 r58,46 s82 r38,209 s133 l55,46 r72,106 s129 j l95,72 s27 r75,107 s96 r31,76 s27 l81,67 r87,53 l91,69 r75,87",
+ "cl1": "s259 j l45,222 s99 r101,93 s119 tsalt w64 r70,251 s110 l35,243 s158 l50,142 s297 j r25,269 s225 r47,55 r61,56 l24,139 s177 c j r34,250 l25,146 s150 mvolcano_snow,l,170 r39,98 l45,298 s159 j r36,334 s235 tdirt w52 r20,114 r47,331 l40,266 s49 s40 x110 tsalt w64 l41,162 l42,302 r69,239 s263 c j r43,214 r67,101 s117 r22,311 s248 l103,82 s180 j l45,75 r32,325 s133 tdirt w52 r75,221 s211 r54,119 s193 j r39,314",
+ "cl2": "s23 l66,64 r27,223 l25,226 r81,41 r25,209 s147 l64,60 s168 r90,129 l31,312 s109 l27,322 l54,45 s31 l50,309 r27,244 r20,238 s120 r59,307 s82 s40 v220 s220 l26,166 r54,88 r56,200 l53,116 l34,193 s128 c l100,59 s50 r57,75 r45,226 l53,44 r17,309 s165 l41,122 r44,198 s140 s110 g s196 l69,41 s43 r92,62 l84,49 s99 r47,119 s50 r65,89 s156 l84,78 r88,48 r89,136 s18 mmesa,l,140 l37,65 l39,91 r37,250 s85 c tsand w54 l52,94 l71,92 r107,90 r101,124 l61,102 l22,288 l41,90 l36,310 s74 tdirt w52 l36,161 s128 r49,96 l91,114 l42,127 r33,64 r91,69 s50 mkopje,r,90 l17,168 r43,324 l71,44 s160 l37,307 r106,132 s91 s40 x110 l36,208 s71 l72,46 l60,282 s133 r25,157",
+ "cl3": "l16,226 s102 r66,55 l64,103 r46,98 s88 r33,163 s25 l53,222 l32,63 r44,82 l45,55 r90,114 r98,120 s95 s40 v220 s220 j r20,205 s25 r47,131 l60,164 l47,241 l57,152 l63,56 l56,118 r95,50 l20,177 r84,70 s98 mvolcano_snow,r,170 l53,307 l86,48 r95,131 l19,197 s144 l82,58 r68,69 s128 c l95,74 r59,173 r93,52 s75 tsalt w60 l62,76 l79,70 s161 j r47,163 s27 r17,255 s67 s40 x110 l51,68 l55,177 r39,60 l52,63 r85,68 r79,61 s52 tdirt w52 l32,260 s96 l17,153 r44,137 l58,242 l36,228 r78,58 s142 mdome0,l,70 s24 mdome1,l,110 s20 mdome1,l,60 l42,110 s63 r57,40 s41 l52,43 s146 j r66,47 r16,326 s150 l63,117 l47,54 l44,67 s42 l31,192 r66,118 r64,40 s107 c r88,108 s26 l61,81 l60,77 r26,305 s55 l89,41 s160 mdish,r,60 s28 mdish,r,100 s28 mdish,r,60 s28 mdish,r,90 j r110,101 l75,88 l58,79 r30,311 s58 r76,75 r47,118 s167 l50,88 s48 r80,62 l72,57 s137 j r39,73 l16,238 r95,102 l45,123 l70,43 r105,91 s57 s40 x140 l27,90 l60,218 s45 r110,97 l96,72 l37,49 r43,215 r109,70 s45"
 };
 
 // ==== 22_countries.js ====
@@ -1970,7 +2110,47 @@ const COUNTRIES = [
     stages: [
       { id: 'fr1', name: 'Col de Turini', tod: 'night', weather: 'clear', blurb: 'The famous night. Hairpins, flares, and ice in the shade.' },
       { id: 'fr2', name: 'Gorges Blanches', tod: 'day', weather: 'clear', blurb: 'Twice across the gorge, through a stone village.' },
-      { id: 'fr3', name: 'Nuit Blanche', tod: 'dusk', weather: 'snow', blurb: 'The last stage of all. Snow over the top, ice below.' },
+      { id: 'fr3', name: 'Nuit Blanche', tod: 'dusk', weather: 'snow', blurb: 'Snow over the top, ice below, into the dark.' },
+    ],
+  },
+  {
+    id: 'id', name: 'Indonesia', rally: 'Rally Nusantara', surf: 'dirt', width: 48, blurb: 'Red laterite through rice terraces, rainforest and a volcano.',
+    theme: {
+      ground: [0x2f7a34, 0x3a8a3a, 0x489a42, 0x58a84c], ground2: [0x8a4a2a, 0x9a5632, 0xaa643a, 0xb87244], floor: [0x1f5a2a, 0x276630, 0x307236, 0x3a7e3c],
+      patch: 0.55, tuft: 'grass', tuftC: [0x7ac058, 0x24602c], hill: 0.85, field: 'rice',
+      road: { dirt: { c: [0x8a3e24, 0x9e4a2c, 0xb05834, 0xc0663e] }, sand: { c: [0x34302e, 0x403a36, 0x4c4640, 0x58524a] } },
+      water: [0x3a7a6a, 0x4a8e7a, 0x68a890], shore: [0x5a8a3a, 0x8a5a3a], lake: 0.68, lakeScale: 460,
+      forest: { thr: 0.44, dens: 0.6, m: [['jungle0', 4], ['jungle1', 4], ['jungle2', 3], ['palm0', 2], ['palm1', 2], ['banyan', 0.6], ['banana0', 2], ['fern_trop', 3]] },
+      open: { dens: 0.08, m: [['palm1', 3], ['palm0', 2], ['banana0', 3], ['banana1', 2], ['fern_trop', 4], ['jungle0', 1], ['banyan', 0.25]] },
+      side: { dens: 0.28, m: [['fern_trop', 5], ['banana0', 2], ['rail', 1], ['pole_jp', 0.8]] },
+      village: { houses: [['rumah', 4], ['warung', 3], ['split_gate', 0.6]], props: [['scooter', 4], ['warung', 1], ['palm1', 2], ['banana1', 2], ['pots', 1.5], ['parked4', 0.6]], fence: 'thorn' },
+      herd: [['duck', 4], ['buffalo', 2], ['macaque', 2]], herdEvery: 120, campEvery: 380, rail: 'rail_wood', shoreBirds: 'duck',
+      camp: [['scooter', 3], ['parked4', 1], ['gazebo1', 1]], cliff: [0x4a2a1c, 0x6a3a26, 0x8a4e32, 0x3a7a34],
+    },
+    stages: [
+      { id: 'id1', name: 'Sawah Hijau', tod: 'day', weather: 'clear', blurb: 'Between the rice terraces and two muddy fords.' },
+      { id: 'id2', name: 'Hutan Hujan', tod: 'day', weather: 'rain', blurb: 'Rainforest in a downpour. Two bridges, slick red mud.' },
+      { id: 'id3', name: 'Lautan Pasir', tod: 'sunset', weather: 'clear', blurb: 'Under the smoking volcano, across its sea of black sand.' },
+    ],
+  },
+  {
+    id: 'cl', name: 'Chile', rally: 'Rally del Desierto', surf: 'dirt', surfName: 'Desert gravel', width: 52, blurb: 'The Atacama: salt flats, moon valleys and the clearest sky on Earth.',
+    theme: {
+      ground: [0xb88a5a, 0xc89a66, 0xd4a874, 0xdeb682], ground2: [0xe6e0d4, 0xeeeae0, 0xf4f1ea, 0xfaf8f4], floor: [0xa87a50, 0xb88a5a, 0xc4966a, 0xd0a478],
+      patch: 0.6, tuft: 'ripple', tuftC: [0xeccca0, 0xa87a50], hill: 1.0,
+      road: { dirt: { c: [0x9a6a46, 0xa87652, 0xb6845e, 0xc4926a] }, salt: { c: [0xd8d2c6, 0xe4dfd4, 0xeeeae2, 0xf8f6f0] }, sand: { c: [0xc49a6a, 0xd0a878, 0xdab484, 0xe4c294] } },
+      water: [0x3a8aa0, 0x5aa6b8, 0x86c4d0], shore: [0xe6e0d4, 0xc89a66], lake: 0.78, lakeScale: 440,
+      forest: { thr: 0.62, dens: 0.2, m: [['cardon0', 3], ['cardon1', 2], ['drybush', 4], ['redrock1', 2], ['redrock2', 1]] },
+      open: { dens: 0.06, m: [['drybush', 5], ['dunegrass', 3], ['redrock0', 3], ['redrock1', 2], ['cardon0', 1], ['saltcone0', 1], ['kopje', 0.3], ['mesa', 0.35]] },
+      side: { dens: 0.22, m: [['redrock0', 3], ['drybush', 3], ['saltcone1', 1.5], ['snowpole', 0.6]] },
+      village: { houses: [['adobe0', 4], ['adobe1', 4], ['church_cl', 0.8], ['mine_shed', 1]], props: [['cardon0', 2], ['pots', 2], ['wall_sand', 3], ['llama', 1.5], ['parked4', 1], ['well', 0.5]], fence: 'wall_sand' },
+      herd: [['llama', 3], ['vicuna', 2]], herdEvery: 110, rail: 'rail_wood', shoreBirds: 'flamingo',
+      camp: [['jeep', 2], ['tent', 2], ['parked4', 1]], campEvery: 320, cliff: [0x8a5a3a, 0xa86e48, 0xc8905e, 0xf0dcc0],
+    },
+    stages: [
+      { id: 'cl1', name: 'Salar Blanco', tod: 'day', weather: 'clear', blurb: 'Flat-out on the salt. The fastest road of the season.' },
+      { id: 'cl2', name: 'Valle de la Luna', tod: 'sunset', weather: 'clear', blurb: 'Red canyons and a gorge, into the moon valley at sunset.' },
+      { id: 'cl3', name: 'Cielo Austral', tod: 'night', weather: 'clear', blurb: 'The last stage of all, under the Milky Way. Past the observatory.' },
     ],
   },
 ];
@@ -1981,6 +2161,7 @@ const RIVALS = [
   { name: 'A. Virtanen', flag: 'fi', pace: 1.06 }, { name: 'L. Moretti', flag: 'it', pace: 1.11 }, { name: 'K. Odhiambo', flag: 'ke', pace: 1.17 },
   { name: 'E. Lindqvist', flag: 'se', pace: 1.24 }, { name: 'G. Pryce', flag: 'wa', pace: 1.32 }, { name: 'Y. Benali', flag: 'ma', pace: 1.42 }, { name: 'H. Sato', flag: 'jp', pace: 1.55 },
   { name: 'S. Jónsdóttir', flag: 'is', pace: 1.36 }, { name: 'J. Fabre', flag: 'fr', pace: 1.47 },
+  { name: 'R. Wijaya', flag: 'id', pace: 1.39 }, { name: 'C. Rojas', flag: 'cl', pace: 1.51 },
 ];
 const POINTS = [25, 18, 15, 12, 10, 8, 6, 4];
 const TOD = {
@@ -1993,7 +2174,7 @@ const TOD = {
 
 // ==== 23_pars.js ====
 // bot reference times, from tools/pars.js
-const PARS = {"is1":46.38,"is2":75.49,"is3":86.18,"fr1":59.65,"fr2":68.29,"fr3":93.55,"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
+const PARS = {"id1":74.84,"id2":72.73,"id3":90.52,"cl1":49.86,"cl2":75.05,"cl3":94.66,"is1":46.38,"is2":75.49,"is3":86.18,"fr1":59.65,"fr2":68.29,"fr3":93.55,"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
 
 // ==== 30_world.js ====
 // ---------- world: ground texture, water, scenery ----------
@@ -2398,6 +2579,7 @@ function placeScenery(W) {
         if (!wet) { sd = s2; off = o2; break; }
       }
       at(m.i, sd * (hw(m.i) + off)); add(m.model, P.x, P.y, faceRoad(sd, P.a), { force: 1, anim: an });
+      if (/^volcano/.test(m.model)) (W.clears = W.clears || []).push([P.x, P.y, 150]); // open ground round a volcano
       if (an) mIdx(m.model.replace(/_a$/, '_b'));
     }
     if (m.t === 'icewarn') for (const sd of [-1, 1]) { at(m.i, sd * (hw(m.i) + 6)); add('ice_sign', P.x, P.y, P.a + Math.PI / 2, {}); }
@@ -2492,6 +2674,7 @@ function placeScenery(W) {
       if (Math.abs(o2) < h + 4) continue;
       at(fi + (rnd() - 0.5) * 4.5, o2);
       const x = P.x, y = P.y, ta = P.a;
+      if (W.clears && W.clears.some(c => (x - c[0]) * (x - c[0]) + (y - c[1]) * (y - c[1]) < c[2] * c[2])) continue;
       trackQuery(tr, x, y, Q);
       const edge = Q.i >= 0 ? Q.ad - tr.w[Q.i] : Math.abs(o2) - h;
       if (edge < 4) continue;
@@ -3073,7 +3256,7 @@ function coneSprite() {
   x.fillStyle = g2; x.fillRect(0, 0, 260, 200);
   return _cone;
 }
-const GLOWS = [['lamp', 60, 16], ['lantern', 36, 8], ['vending', 40, 7], ['cabin', 46, 6], ['cottage', 46, 6], ['sauna', 36, 5], ['villa', 50, 8], ['farm', 46, 6], ['church', 50, 8], ['hut', 36, 5], ['kasbah', 46, 7], ['ktower', 40, 10], ['minka', 50, 6], ['shop', 50, 8], ['pagoda', 50, 12], ['chapel', 46, 7], ['gazebo', 44, 8], ['service', 54, 8], ['turf', 44, 5], ['chalet', 48, 8], ['cafe', 50, 7], ['flarefan', 34, 11, 'red']];
+const GLOWS = [['lamp', 60, 16], ['lantern', 36, 8], ['vending', 40, 7], ['cabin', 46, 6], ['cottage', 46, 6], ['sauna', 36, 5], ['villa', 50, 8], ['farm', 46, 6], ['church', 50, 8], ['hut', 36, 5], ['kasbah', 46, 7], ['ktower', 40, 10], ['minka', 50, 6], ['shop', 50, 8], ['pagoda', 50, 12], ['chapel', 46, 7], ['gazebo', 44, 8], ['service', 54, 8], ['turf', 44, 5], ['chalet', 48, 8], ['cafe', 50, 7], ['flarefan', 34, 11, 'red'], ['rumah', 46, 6], ['warung', 36, 6], ['adobe', 44, 6], ['dome', 40, 12]];
 function modelGlow(m) {
   if (m.glow !== undefined) return m.glow;
   m.glow = null;
@@ -3250,8 +3433,25 @@ function renderFrame(G, dt) {
     ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(V.lt, 0, 0); ctx.globalCompositeOperation = 'source-over';
     if (tod.glow) { const g = ctx.createLinearGradient(0, 0, W, H * 0.6); g.addColorStop(0, 'rgba(' + tod.glow[0] + ',' + tod.glow[1] + ',' + tod.glow[2] + ',' + tod.glow[3] + ')'); g.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     if (tod.lights && tod.dark >= 1 && world.country.id === 'se') drawAurora(ctx, G.time);
+    if (tod.lights && tod.dark >= 1 && world.country.id === 'cl') drawStars(ctx, G.time);
   }
   drawWeather(ctx, dt, G.time, car);
+}
+function drawStars(ctx, t) {
+  ctx.globalCompositeOperation = 'lighter';
+  // the Milky Way: a soft band across the top of the picture
+  for (let x = 0; x < V.W; x += 3) {
+    const y = V.H * 0.06 + x * 0.22 + Math.sin(x * 0.013) * 14;
+    ctx.fillStyle = 'rgba(150,160,220,0.05)'; ctx.fillRect(x, y - 26, 3, 52);
+    ctx.fillStyle = 'rgba(200,190,240,0.05)'; ctx.fillRect(x, y - 12, 3, 24);
+  }
+  for (let i = 0; i < 260; i++) {
+    const x = hashf(i, 1, 801) * V.W, band = hashf(i, 2, 802) < 0.45, y = band ? V.H * 0.06 + x * 0.22 + (hashf(i, 3, 803) - 0.5) * 60 : hashf(i, 4, 804) * V.H * 0.55;
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (1 + hashf(i, 5, 805) * 3) + i));
+    ctx.fillStyle = 'rgba(255,250,235,' + (0.16 + tw * 0.3 * (hashf(i, 6, 806) < 0.12 ? 2 : 1)).toFixed(3) + ')';
+    ctx.fillRect(x | 0, y | 0, 1, 1);
+  }
+  ctx.globalCompositeOperation = 'source-over';
 }
 function drawAurora(ctx, t) {
   ctx.globalCompositeOperation = 'lighter';
@@ -3273,6 +3473,7 @@ function dustCol(world, surf) {
     case SURF.dirt: return cssCol(th.road.dirt ? th.road.dirt.c[3] : 0xd58854);
     case SURF.sand: return cssCol(th.road.sand ? th.road.sand.c[3] : 0xe6c590);
     case SURF.snow: return '#f4f8fc';
+    case SURF.salt: return '#f4f1ea';
     case SURF.mud: return '#6a543c';
     case SURF.ice: return '#e4f0f8';
     case SURF.rough: return th.tuft === 'snow' ? '#f4f8fc' : th.tuft === 'ripple' ? cssCol(th.ground[3]) : cssCol(mixCol(th.ground[1], 0x8a7a5a, 0.6));
@@ -3606,14 +3807,18 @@ const Save = {
 
 function parOf(stage) { return (typeof PARS !== 'undefined' && PARS[stage.id]) || stage_lenGuess(stage); }
 function stage_lenGuess(stage) { return 60; }
-function medalTimes(stage) { const p = parOf(stage); return [p * 1.4, p * 1.2, p * 1.07]; } // bronze, silver, gold
+// how far into the season a stage is: 0 for the first rally, 1 for the last
+function toughOf(stage) { return COUNTRIES.length > 1 ? stage.ci / (COUNTRIES.length - 1) : 0; }
+function medalTimes(stage) { const p = parOf(stage), k = toughOf(stage); return [p * (1.4 - 0.16 * k), p * (1.2 - 0.09 * k), p * (1.07 - 0.035 * k)]; } // bronze, silver, gold
 function medalFor(stage, t) { const m = medalTimes(stage); return t <= m[2] ? 3 : t <= m[1] ? 2 : t <= m[0] ? 1 : 0; }
 function rivalTime(stage, ri) {
   const r = RIVALS[ri], p = parOf(stage);
   const wob = (hashf(ri * 7 + 1, stage.no * 13 + 5, 99) - 0.5) * 0.05;
   // every driver has a home rally
   const home = r.flag === stage.country.id ? -0.025 : 0;
-  return p * (r.pace + wob + home);
+  // later in the season the rivals close up on the reference time
+  const k = toughOf(stage);
+  return p * (1 + (r.pace - 1) * (1 - 0.45 * k) + wob * (1 - 0.3 * k) + home);
 }
 function stageBoard(stage, myT) {
   const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: rivalTime(stage, i) }));
@@ -3758,7 +3963,7 @@ const UI = (() => {
     title() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Rally</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RACERS</span></div>' +
-        '<p>Nine countries, twenty-seven stages, seven cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
+        '<p>Eleven countries, thirty-three stages, seven cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div>' + (IOS && !STANDALONE ? '<div class="tip">For full screen: tap Share, then Add to Home Screen</div>' : '') + '</div></section>';
@@ -3768,7 +3973,7 @@ const UI = (() => {
       let h = '<section class="screen">' + bar('Championship', 'title') + '<div class="scroll"><div class="wrap"><div class="rgrid">';
       COUNTRIES.forEach((c, ci) => {
         const open = unlocked(ci), pos = rallyPos(c), b = Save.d.best;
-        h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + SURFS[SURF[c.surf]].name + '</span></div>' +
+        h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + (c.surfName || SURFS[SURF[c.surf]].name) + '</span></div>' +
           '<div class="rt">' + (open ? '<div class="dots">' + c.stages.map(s => '<i class="m' + (b[s.id] ? (b[s.id].medal || 0) : '') + '"></i>').join('') + '</div><div class="pos">' + (pos ? 'P' + pos : c.stages.filter(s => b[s.id]).length + '/3') + '</div>' : '<div class="pos">Top ' + UNLOCK_POS + ' in ' + COUNTRIES[ci - 1].name + '</div>') + '</div></div></button>';
       });
       h += '</div><div class="panel side"><h3>Season standings' + (sb.rallies ? ' after ' + sb.rallies + ' of ' + COUNTRIES.length + ' rallies' : '') + '</h3>' +
@@ -3778,7 +3983,7 @@ const UI = (() => {
     rally(ci) {
       curCountry = ci;
       const c = COUNTRIES[ci], b = Save.d.best, rb = rallyBoard(c), car = CAR_BY_ID[Save.d.car];
-      let h = '<section class="screen">' + bar(c.rally, 'rallies') + '<div class="scroll"><div class="wrap"><div class="plate rhead"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div><b>' + c.name + '</b><p>' + c.blurb + '</p></div><span class="tag">' + SURFS[SURF[c.surf]].name + '</span></div></div><div class="cols"><div class="stages">';
+      let h = '<section class="screen">' + bar(c.rally, 'rallies') + '<div class="scroll"><div class="wrap"><div class="plate rhead"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div><b>' + c.name + '</b><p>' + c.blurb + '</p></div><span class="tag">' + (c.surfName || SURFS[SURF[c.surf]].name) + '</span><span class="tag pace">Pace ' + '▮'.repeat(1 + Math.round(toughOf(c.stages[0]) * 4)) + '▯'.repeat(4 - Math.round(toughOf(c.stages[0]) * 4)) + '</span></div></div><div class="cols"><div class="stages">';
       c.stages.forEach((s, si) => {
         const m = miniOf(s), mt = medalTimes(s), bs = b[s.id];
         h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">SS' + (si + 1) + ' · ' + kmOf(m.len).toFixed(1) + ' km</span><b>' + s.name + '</b><div class="meta">' + TOD_NAME[s.tod] + ' · ' + WX_NAME[s.weather] + ' · ' + s.blurb + '</div>' +
@@ -3787,7 +3992,7 @@ const UI = (() => {
           '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Drive</button></div>';
       });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="garage" data-v="rally"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Change car or paint</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
-        '<div class="panel side"><h3>Classification' + (rb ? (rb.complete ? '' : ' after ' + rb.done + ' of 3 stages') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">' + ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][RIVALS.length] + ' rivals are waiting. Drive a stage to get on the board.</p>') +
+        '<div class="panel side"><h3>Classification' + (rb ? (rb.complete ? '' : ' after ' + rb.done + ' of 3 stages') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">' + ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][RIVALS.length] + ' rivals are waiting. Drive a stage to get on the board.</p>') +
         (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ' is open. ' : '') + 'Drive any stage again to improve your total.' : 'You need a top-' + UNLOCK_POS + ' finish to open ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'the finale') + '. Improve any stage time.') + '</p>' : '') + '</div></div></div></div></div></section>';
       return h;
     },
