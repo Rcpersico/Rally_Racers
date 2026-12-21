@@ -1692,13 +1692,14 @@ def('geyser_b', { N: 8, col: 5, shadow: false }, () => vGeyser(1));
 // a waterfall off a basalt cliff into a blue pool; the water moves between two frames
 function vFoss(f) {
   const W = 36, D = 28, H = 24, v = new Vox(W, D, H + 2);
-  const bas = (x, y, z) => { const col = Math.floor(x / 2) + Math.floor(y / 2) * 3; return (x % 2 === 0 || y % 2 === 0) ? 0x2a2b30 : [0x3a3c42, 0x44464c, 0x34363b][col % 3]; };
+  const bas = (x, y, z) => { const col = Math.floor(x / 2) + Math.floor(y / 2) * 3; return (x % 2 === 0 || y % 2 === 0) ? 0x3a3c40 : [0x4c4f56, 0x575a62, 0x464950][col % 3]; };
   // a horseshoe of cliff open toward +y, the pool in the middle
   for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) {
     const dx = Math.abs(x + 0.5 - W / 2) / (W / 2), back = 9, round = 7;
     const lim = y >= back + round ? 0.5 : y > back ? 0.5 * Math.sqrt(1 - Math.pow((back + round - y) / round, 2)) : -1;
     const inner = dx < lim;
-    const h = inner ? 0 : Math.round(H - 6 + hashf(x >> 1, y >> 1, 390) * 6);
+    const edge = Math.min(x + 1, W - x, y + 1) / 10, slope = Math.min(1, Math.pow(Math.min(1, edge), 0.75));
+    const h = inner ? 0 : Math.max(1, Math.round((H - 6 + hashf(x >> 1, y >> 1, 390) * 6) * slope));
     for (let z = 0; z < h; z++) v.set(x, y, z, bas);
     if (h) v.set(x, y, h, speck([[0x5f8c40, 3], [0x739e4c, 3], [0x84996a, 2]], 391)(x, y, h));
   }
@@ -2271,7 +2272,19 @@ def('station', { N: 96, col: [16, 9], night: true }, (n) => {
 def('radome', { N: 48, col: 6 }, () => { const v = new Vox(16, 16, 16); v.box(3, 3, 0, 13, 13, 4, 0x8a9098); v.ell(8, 8, 4, 6.5, 6.5, 7, (x, y, z) => ((x + z) % 4 === 0 || (y + z) % 4 === 0) ? 0xd8dce2 : 0xf6f6f6); return v; });
 def('snowcat', { N: 48, col: [9, 5] }, () => { const v = new Vox(18, 11, 10); for (const y of [0, 8]) v.box(1, y, 0, 17, y + 3, 3, (x) => x % 2 ? 0x2a2a30 : 0x16161b); v.box(3, 2, 3, 16, 9, 6, 0xf26a1a); v.box(9, 2, 6, 15, 9, 9, 0xf26a1a); v.box(13, 3, 7, 15, 8, 9, 0x3b5578); v.box(16, 1, 1, 18, 10, 4, 0x8a9098); v.set(17, 2, 6, 0xfff2b0, 2); return v; });
 def('flagline', { N: 16, col: 1, knock: true, shadow: false }, () => { const v = new Vox(4, 4, 10); v.box(1, 1, 0, 2, 2, 9, 0x2a2a30); v.box(2, 1, 7, 4, 2, 9, 0xf26a1a); return v; });
-def('icecliff', { N: 48, col: 12, grain: 0.04 }, () => { const v = new Vox(40, 18, 22); for (let y = 0; y < 18; y++) for (let x = 0; x < 40; x++) { const h = Math.round(18 + Math.sin(x * 0.4) * 2 - y * 0.5 + hashf(x >> 1, y, 2) * 3); for (let z = 0; z < h; z++) v.set(x, y, z, y < 2 ? (hashf(x, y, z) < 0.3 ? 0x7ac0e0 : 0x9ad0ea) : (z > h - 2 ? 0xf6fafc : 0xd8ecf6)); } return v; });
+def('icecliff', { N: 48, col: 12, grain: 0.04 }, () => {
+  const v = new Vox(40, 24, 14);
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 40; x++) {
+    const ax = Math.pow(Math.sin(Math.PI * (x + 0.5) / 40), 0.55), ay = 1 - Math.abs(y + 0.5 - 12) / 12;
+    if (ay <= 0) continue;
+    const h = Math.round(13 * ax * Math.pow(ay, 0.6) + (hashf(x >> 1, y >> 1, 2) - 0.5) * 3 * ax);
+    for (let z = 0; z < h; z++) {
+      const top = z >= h - 1 && hashf(x, y, 7) > 0.25, crack = hashf(x, z, 9) < 0.08;
+      v.set(x, y, z, top ? 0xf6fafc : crack ? 0x6aa8cc : z < h * 0.45 ? 0x9ccfe6 : (hashf(x >> 1, z, 11) < 0.5 ? 0xbfe2f2 : 0xd2ecf8));
+    }
+  }
+  return v;
+});
 FLAGS.pt = [[0x2f8a3f, 0xd0362e, 0xd0362e], 1]; FLAGS.cn = [[0xd0362e], 0, 0xf2c230]; FLAGS.us = [[0xd0362e, 0xf5f5f5, 0xd0362e], 0, 0x2456a9];
 FLAGS.np = [[0xd0362e, 0x2456a9, 0xd0362e], 0]; FLAGS.eg = [[0xd0362e, 0xf5f5f5, 0x1b1b1b], 0]; FLAGS.ar = [[0x7ab8e8, 0xf5f5f5, 0x7ab8e8], 0]; FLAGS.aq = [[0x2a6ab4], 0, 0xf5f5f5];
 for (const k of ['pt', 'cn', 'us', 'np', 'eg', 'ar', 'aq']) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
@@ -3108,7 +3121,7 @@ function buildWorld(stage) {
     const gorge = m.t === 'gorge';
     const px = tr.x[m.i], py = tr.y[m.i], a = tr.a[m.i], nx = -Math.sin(a), ny = Math.cos(a), tx = Math.cos(a), ty = Math.sin(a);
     const ph = hashf(m.i, 3, W.seed) * 6, pts = [];
-    const pt = (u) => { const wig = Math.sin(u / 95 + ph) * 34 * clamp(Math.abs(u) / 220, 0, 1); return [px + nx * u + tx * wig, py + ny * u + ty * wig]; };
+    const pt = (u) => { const wig = (Math.sin(u / 95 + ph) * 34 + Math.sin(u / 39 + ph * 2.3) * 9) * clamp(Math.abs(u) / 220, 0, 1); return [px + nx * u + tx * wig, py + ny * u + ty * wig]; };
     let lo = 0, hi = 0;
     for (const dir of [-1, 1]) {
       let u = 0;
@@ -3119,7 +3132,7 @@ function buildWorld(stage) {
       if (dir < 0) lo = u; else hi = u;
     }
     const xs = [], ys = [], ws = [];
-    for (let u = lo; u <= hi; u += 10) { const p = pt(u); xs.push(p[0]); ys.push(p[1]); const e = Math.min(u - lo, hi - u); ws.push(gorge ? 58 * Math.min(1, e / 150) : m.t === 'ford' ? 20 : 23 + (e < 30 ? (30 - e) * 0.9 : 0)); }
+    for (let u = lo; u <= hi; u += 10) { const p = pt(u); xs.push(p[0]); ys.push(p[1]); const e = Math.min(u - lo, hi - u), tl = Math.max(40, Math.min(170, (hi - lo) * 0.32)), tp = Math.min(1, e / tl), taper = 0.32 + 0.68 * tp * tp * (3 - 2 * tp); ws.push(gorge ? 58 * Math.min(1, e / 150) : (m.t === 'ford' ? 20 : 23) * taper); }
     const rv = { x: Float32Array.from(xs), y: Float32Array.from(ys), w: Float32Array.from(ws), n: xs.length, mark: m, bridge: m.t === 'bridge' || gorge, gorge, span: gorge ? 20 : 14 }; // a gorge is a dry ravine with a thin river at the bottom: off the bridge the car falls in
     rv.index = new PolyIndex(rv.x, rv.y, rv.n, 60, 64);
     m.river = rv; W.rivers.push(rv);
@@ -3139,10 +3152,18 @@ function riverAt(W, x, y) { // -> depth into the river (>0 inside), sets W._rv
   }
   return best;
 }
+// how much the road pushes a lake back: a wobbly, rounded margin rather than a line drawn parallel to the road
+const lakeWarp = (x, y, seed) => (vnoise(x / 58, y / 58, seed + 77) - 0.5) * 110 + (vnoise(x / 23, y / 23, seed + 78) - 0.5) * 26;
+function lakeCut(x, y, ad, seed, w) {
+  if (ad >= 230) return 0;
+  if (w === undefined) w = lakeWarp(x, y, seed);
+  const s = Math.max(0, 1 - (ad + w) / 190), hard = ad < 70 ? (70 - ad) / 70 * 0.6 : 0;
+  return Math.max(hard, 0.62 * s * s);
+}
 function lakeAt(W, x, y, ad) {
   const th = W.theme; if (th.lake >= 1) return -1;
   const l = fbm(x / th.lakeScale, y / th.lakeScale, W.seed + 3, 3);
-  return l - (ad < 120 ? (120 - ad) / 120 * 0.5 : 0) - th.lake;
+  return l - lakeCut(x, y, ad, W.seed) - th.lake;
 }
 // surface under a point for the physics
 const _sq = { i: -1, fi: 0, d: 0, ad: 1e9 };
@@ -3179,19 +3200,21 @@ function surfaceAt(W, x, y, hintFi, out) {
 }
 
 // ----- ground chunks -----
+// the grassy strip round each kind of field: [verge, speck, path between parcels]
+const FIELD_VERGE = { agave: [0xa89a5a, 0x8e8048, 0xb8a064], rice: [0x6e8e3e, 0x5a7a32, 0x8a8a5a], tulip: [0x5a8a3c, 0x4a7a32, 0x9a8a62], vine: [0x7a8a48, 0x667a3c, 0x9a845a], tea: [0x4a7034, 0x3a5e2a, 0x8a5a3a] };
 function renderChunk(W, cx, cy) {
   const S = CS + 2, x0 = cx * CS - 1, y0 = cy * CS - 1;
   const cv = makeCanvas(S, S), ctx = cv.getContext('2d');
   const img = ctx.createImageData(S, S), data = img.data;
   const th = W.theme, tr = W.track, seed = W.seed;
   const G = 8, gn = Math.ceil(S / G) + 2;
-  const hs = new Float32Array(gn * gn), pt = new Float32Array(gn * gn), lk = new Float32Array(gn * gn), fr = new Float32Array(gn * gn), ni = new Int32Array(gn * gn);
+  const hs = new Float32Array(gn * gn), pt = new Float32Array(gn * gn), lk = new Float32Array(gn * gn), lw = new Float32Array(gn * gn), fr = new Float32Array(gn * gn), ni = new Int32Array(gn * gn);
   let anyTrack = false;
   for (let gy = 0; gy < gn; gy++) for (let gx = 0; gx < gn; gx++) {
     const wx = x0 + gx * G, wy = y0 + gy * G, k = gy * gn + gx;
     hs[k] = (fbm((wx - 9) / 170, (wy - 9) / 170, seed + 1, 3) - fbm((wx + 9) / 170, (wy + 9) / 170, seed + 1, 3)) * 16;
     pt[k] = fbm(wx / 300, wy / 300, seed + 2, 3);
-    lk[k] = th.lake < 1 ? fbm(wx / th.lakeScale, wy / th.lakeScale, seed + 3, 3) : 0;
+    lk[k] = th.lake < 1 ? fbm(wx / th.lakeScale, wy / th.lakeScale, seed + 3, 3) : 0; lw[k] = th.lake < 1 ? lakeWarp(wx, wy, seed) : 0;
     fr[k] = fbm(wx / 260, wy / 260, seed + 4, 2);
     ni[k] = tr.index.nearest(wx, wy); if (ni[k] >= 0) anyTrack = true;
   }
@@ -3203,6 +3226,10 @@ function renderChunk(W, cx, cy) {
   const startI = tr.startI, finishI = tr.finishI, splits = tr.splits;
   const jumps = tr.marks.filter(m => m.t === 'jump').map(m => m.i);
   const iceC = ROADS.ice.c;
+  // field caches: the slope warp of the rice terraces per column, and the last parcel and terrace row looked up
+  const fWarp = th.field === 'rice' ? new Float32Array(S) : null;
+  if (fWarp) for (let px = 0; px < S; px++) { const wx = x0 + px; fWarp[px] = Math.sin(wx / 113 + seed) * 9 + Math.sin(wx / 47 + seed * 0.3) * 3; }
+  let fpK = -1e9, fpH = 0, fpC = 1, fpS = 0, frRow = -1e9, frCw = 40, frXo = 0;
   for (let py = 0; py < S; py++) {
     const wy = y0 + py, gyf = py / G, gy = gyf | 0, fy = gyf - gy;
     for (let px = 0; px < S; px++) {
@@ -3232,32 +3259,65 @@ function renderChunk(W, cx, cy) {
       else if (ptv + dth * 0.04 > th.patch) { ramp = th.ground2; zone = 2; }
       let idx = 1.5 + hsv * th.hill + dth * 1.15 + ((hp & 255) / 255 - 0.5) * 0.7;
       let col = ramp[idx < 0 ? 0 : idx > 3 ? 3 : idx | 0];
-      if (zone === 2 && th.field && ad > half + 26) {
-        if (th.field === 'vine') {
-          const hc = hash2(wx >> 8, wy >> 8, seed + 5), an = (hc & 3) * 0.6 + 0.2;
-          const v = ((wx * Math.cos(an) + wy * Math.sin(an)) % 9 + 9) % 9;
+      const fIn = th.field && zone !== 1 ? ptv - th.patch : -1;
+      if (th.field && zone !== 1 && fIn > -0.012 && ad > half + 22) {
+        // the field: a crisp edge with a grassy verge, then the planting
+        const parcel = th.field === 'vine' || th.field === 'tea' ? 256 : th.field === 'tulip' ? 128 : 0;
+        const onPath = parcel && ((((wx % parcel) + parcel) % parcel) < 3 || (((wy % parcel) + parcel) % parcel) < 3);
+        if (fIn < 0.006 || ad < half + 28 || onPath) {
+          const vg = FIELD_VERGE[th.field] || [0x6a8a3a, 0x5a7a30];
+          col = (hp & 7) === 0 ? vg[1] : vg[0];
+          if (onPath && fIn >= 0.006 && ad >= half + 28) col = (hp & 3) ? vg[2] || vg[0] : vg[1];
+        } else if (th.field === 'vine') {
+          const pk = (wx >> 8) * 65536 + (wy >> 8);
+          if (pk !== fpK) { fpK = pk; fpH = hash2(wx >> 8, wy >> 8, seed + 5); const an = (fpH & 3) * 0.6 + 0.2; fpC = Math.cos(an); fpS = Math.sin(an); }
+          const v = ((wx * fpC + wy * fpS) % 9 + 9) % 9;
           if (v < 3.2) col = (hp & 3) === 0 ? 0x86a842 : (hp & 12) === 0 ? 0x4c7230 : 0x5f8a38;
+          else col = v < 4 ? 0x6a5a34 : (hp & 7) ? 0x8a7448 : 0x7a6a40;
         } else if (th.field === 'rice') {
-          const ux = ((wx % 46) + 46) % 46, uy = ((wy % 34) + 34) % 34;
-          if (ux > 2 && uy > 2) col = (hp & 15) < 3 ? 0x7fba58 : ((hp >> 4) & 31) === 0 ? 0xcfe6ee : 0x6fa0a8;
-          else col = 0x6a7a3a;
-        }
-        else if (th.field === 'tulip') {
-          const hc = hash2(wx >> 7, wy >> 7, seed + 5), an = (hc & 1) * 1.5708;
-          const v = ((wx * Math.cos(an) + wy * Math.sin(an)) % 10 + 10) % 10;
+          // paddies stepping down the slope: every row its own widths, every paddy its own stage of growth
+          const wyw = wy + fWarp[px];
+          const ry = Math.floor(wyw / 30), oy = wyw - ry * 30;
+          if (ry !== frRow) { frRow = ry; frCw = 38 + (hash2(ry, 7, seed) % 26); frXo = hash2(ry, 9, seed) % frCw; }
+          const cw = frCw, xo = frXo;
+          const cx = Math.floor((wx + xo) / cw), ox = wx + xo - cx * cw, ck = cx * 4096 + ry;
+          if (ck !== fpK) { fpK = ck; fpH = hash2(cx, ry, seed + 13) % 10; }
+          const kind = fpH;
+          if (oy < 2.2 || ox < 2) col = oy < 1.1 ? 0x56762f : (hp & 3) ? 0x7a9a46 : 0x6a8a3c;
+          else if (kind < 4) {
+            col = oy < 4.5 ? 0x5e8e96 : 0x74a6ae;
+            if (((wx * 3 + Math.floor(oy) * 7 + cx * 5) % 29) === 0) col = 0xa8d0d6;
+            if ((ox % 4) === 2 && (Math.floor(oy) % 4) === 2) col = (hp & 1) ? 0x8cc060 : 0x7ab052;
+          } else if (kind < 8) col = (ox % 3) === 0 ? 0x5a9640 : (hp & 3) ? 0x78b44c : 0x88c458;
+          else col = (ox % 3) === 0 ? 0x948e3c : (hp & 3) ? 0xc2b456 : 0xd2c468;
+        } else if (th.field === 'tulip') {
+          const pk = (wx >> 7) * 65536 + (wy >> 7);
+          if (pk !== fpK) { fpK = pk; fpH = hash2(wx >> 7, wy >> 7, seed + 5); }
+          const hc = fpH, v = (((hc & 1) ? wy : wx) % 10 + 10) % 10;
           const TUL = [0xe0303a, 0xf2c22a, 0xf28ab0, 0xf4f0ea, 0x8a4ac8, 0xf07a2a];
           if (v < 6.5) col = (hp & 7) === 0 ? 0x4a7a34 : shadeCol(TUL[(hc >>> 3) % 6], (hp & 16) ? 1 : 0.88);
           else col = (hp & 3) ? 0x7a6a4a : 0x5a8a3c;
         } else if (th.field === 'tea') {
-          const hc = hash2(wx >> 8, wy >> 8, seed + 5), an = (hc & 3) * 0.5 + 0.3;
-          const v = ((wx * Math.cos(an) + wy * Math.sin(an)) % 8 + 8) % 8;
-          if (v < 5.6) col = (hp & 15) < 3 ? 0x5aa046 : (hp & 15) < 6 ? 0x2a6428 : 0x3a7e32;
-          else col = 0x8a5434;
+          // rows of clipped tea bushes, a sunlit top edge, shade in the gaps
+          const pk = (wx >> 8) * 65536 + (wy >> 8);
+          if (pk !== fpK) { fpK = pk; fpH = hash2(wx >> 8, wy >> 8, seed + 5); const an = (fpH & 3) * 0.5 + 0.3; fpC = Math.cos(an); fpS = Math.sin(an); }
+          const ca = fpC, sa = fpS;
+          const v = ((wx * ca + wy * sa) % 8 + 8) % 8, u = ((-wx * sa + wy * ca) % 15 + 15) % 15;
+          if (v < 5.6 && u > 0.9) col = v < 1.2 ? 0x6cb456 : (hp & 15) < 3 ? 0x2a6428 : (hp & 15) < 7 ? 0x4c9440 : 0x3a7e32;
+          else col = (hp & 7) === 0 ? 0x6a4a2e : 0x34482a;
         } else if (th.field === 'agave') {
-          // rows of blue agave rosettes on red-brown soil, planted on a 9-step grid
-          const ux = ((wx % 9) + 9) % 9 - 4, uy = ((wy % 9) + 9) % 9 - 4, d = ux * ux + uy * uy;
-          if (d <= 2 || (d < 17 && (ux === 0 || uy === 0 || ux === uy || ux === -uy))) col = d <= 2 ? 0x9acabc : ((hp & 3) ? 0x5a9a8a : 0x78b0a2);
-          else col = (uy === 4 || uy === -4) ? 0x8a5a3a : ((hp & 7) ? 0xa8704a : 0x986444);
+          // long rows of blue agave rosettes on red-brown earth, each plant a little different
+          if (fpK !== -7) { fpK = -7; const an = 0.35 + (seed % 5) * 0.27; fpC = Math.cos(an); fpS = Math.sin(an); }
+          const ca = fpC, sa = fpS;
+          const v = wx * ca + wy * sa, u = -wx * sa + wy * ca;
+          const r = Math.floor(v / 11), cu = Math.floor((u + (r & 1) * 5) / 10), ph = hash2(r, cu, seed + 31);
+          const dv = v - (r * 11 + 5.5) - ((ph & 7) / 7 - 0.5) * 1.6, du = u + (r & 1) * 5 - (cu * 10 + 5) - (((ph >> 3) & 7) / 7 - 0.5) * 1.6;
+          const R = 2.5 + ((ph >> 6) & 7) / 7 * 1.1, d2 = du * du + dv * dv, adu = Math.abs(du), adv = Math.abs(dv);
+          const leaf = d2 < 1.7 || (d2 <= R * R && (Math.min(adu, adv) < 0.72 || Math.abs(adu - adv) < 0.78));
+          if ((ph >> 9) % 23 === 0) col = (hp & 3) ? 0xa8704a : 0x9a6444; // a gap in the row
+          else if (leaf) col = d2 < 1.7 ? 0xa4d0c6 : d2 > (R - 0.9) * (R - 0.9) ? 0x4e7e76 : (du + dv < 0 ? 0x86b8ae : 0x5e928a);
+          else if ((du - 1) * (du - 1) + (dv - 1) * (dv - 1) <= R * R) col = 0x7a4a32; // its shadow
+          else col = Math.abs(dv) > 4.4 ? 0x8e5a3a : (hp & 7) ? 0xa8704a : (hp & 8) ? 0x986444 : 0xb47e54;
         }
       } else if (tuft === 'grass' || tuft === 'petal') {
         const hc = hash2(wx >> 3, wy >> 3, seed + 9);
@@ -3277,7 +3337,7 @@ function renderChunk(W, cx, cy) {
       // --- lakes ---
       let wet = 0;
       if (th.lake < 1) {
-        const l = lk[k] * w00 + lk[k + 1] * w10 + lk[k2] * w01 + lk[k2 + 1] * w11 - (ad < 120 ? (120 - ad) / 120 * 0.5 : 0) - th.lake;
+        const l = lk[k] * w00 + lk[k + 1] * w10 + lk[k2] * w01 + lk[k2 + 1] * w11 - (ad < 230 ? lakeCut(wx, wy, ad, seed, lw[k] * w00 + lw[k + 1] * w10 + lw[k2] * w01 + lw[k2 + 1] * w11) : 0) - th.lake;
         if (l > -0.014) {
           if (l > 0) {
             wet = 2;
@@ -3290,7 +3350,7 @@ function renderChunk(W, cx, cy) {
               col = l < 0.0016 ? 0xeaf4f8 : l < 0.010 + dth * 0.004 ? th.water[2] : l < 0.026 + dth * 0.008 ? th.water[1] : th.water[0];
               if (l > 0.004 && ((wx + wy * 3 + ((hash2(wx >> 4, wy >> 4, seed + 2) & 7))) % 19) === 0 && (hp & 3) === 0) col = shadeCol(col, 1.25);
             }
-          } else col = l > -0.006 + dth * 0.004 ? th.shore[1] : (((hp & 7) < 4) ? th.shore[0] : col);
+          } else col = l > -0.0035 + dth * 0.002 ? th.shore[1] : (l > -0.0065 && ((hp & 7) < 2)) ? th.shore[0] : col;
         }
       }
       // --- rivers ---
@@ -3313,7 +3373,7 @@ function renderChunk(W, cx, cy) {
       }
       // --- road ---
       if (ti >= 0 && ad < half + 9) {
-        const sid = tr.surf[ti], key = SURFS[sid].key, u = q.d, s = q.fi * STEP;
+        const sid = tr.surf[Math.max(0, Math.min(tr.n - 1, ti + Math.round((vnoise(wx / 6, wy / 6, seed + 41) - 0.5) * 12 + (((hp >> 20) & 3) - 1.5))))], key = SURFS[sid].key, u = q.d, s = q.fi * STEP;
         const loose = sid === 1 || sid === 2 || sid === 3 || sid === 4 || sid === 6;
         const e = loose ? (vnoise(wx / 9, wy / 9, seed + 11) - 0.5) * 6 : 0;
         const edge = ad + e - half;
@@ -4510,14 +4570,14 @@ class RREngine extends AudioWorkletProcessor {
     const overrun = load < 0.08;
     if (cutting) {
       // no spark: the fuel goes down the pipe and lights in the hot exhaust (only on cars built for it)
-      if (c.crackle && this.rnd() < c.crackle * (load > 0.4 ? 0.7 : 0.4)) this.bang(0.8 + this.rnd() * 0.6, i);
+      if (c.crackle && this.rnd() < c.crackle * (load > 0.4 ? 0.35 : 0.2)) this.bang(0.6 + this.rnd() * 0.4, i);
       return;
     }
     if (overrun) {
       a *= 0.42;
       if (this.rnd() < 0.06) a = 0; // a lean misfire
-      const fade = Math.max(0, 1 - this.overT / 1.8), p = (c.als ? 0.09 * c.als : 0.012) * (rpmN > 0.45 ? 1 : 0.3) * fade;
-      if (this.rnd() < p) this.bang(c.als ? 0.9 + this.rnd() * 0.8 : 0.45 + this.rnd() * 0.3, i);
+      const fade = Math.max(0, 1 - this.overT / 1.2), p = (c.als ? 0.04 * c.als : 0.005) * (rpmN > 0.5 ? 1 : 0.2) * fade;
+      if (this.rnd() < p) this.bang(c.als ? 0.6 + this.rnd() * 0.5 : 0.35 + this.rnd() * 0.25, i);
     }
     const b = this.banks[c.bank[i] % this.banks.length];
     this.pulses.push({ s1: a, s2: a, d1: Math.exp(-1 / (c.t1 * this.sr / 1000)), d2: Math.exp(-1 / (c.t2 * this.sr / 1000)), b, n: a * c.rough });
@@ -4528,7 +4588,7 @@ class RREngine extends AudioWorkletProcessor {
   }
   bang(g, i) {
     const b = this.banks[this.c.bank[i] % this.banks.length];
-    this.pulses.push({ s1: g * 1.5, s2: g * 1.5, d1: Math.exp(-1 / (2.6 * this.sr / 1000)), d2: Math.exp(-1 / (0.25 * this.sr / 1000)), b, n: g * 1.4 });
+    this.pulses.push({ s1: g * 1.15, s2: g * 1.15, d1: Math.exp(-1 / (2.6 * this.sr / 1000)), d2: Math.exp(-1 / (0.25 * this.sr / 1000)), b, n: g * 1.4 });
     if (this.pulses.length > 8) this.pulses.shift();
     this.popEnv = Math.max(this.popEnv, g); this.crack = Math.max(this.crack, g);
   }
@@ -4574,7 +4634,7 @@ class RREngine extends AudioWorkletProcessor {
       this.tick *= 0.96; const tk = this.bp(this.kb, nz, 5200, 3) * this.tick * c.mech;
       let kn = 0; if (this.kick) { kn = nz * this.kick; this.kick *= 0.93; if (this.kick < 1e-3) this.kick = 0; }
       // pops crack out of the tailpipe
-      let cr = 0; if (this.crack > 1e-3) { cr = nz * this.crack * 0.9; this.crack *= 0.985; }
+      let cr = 0; if (this.crack > 1e-3) { cr = nz * this.crack * 0.55; this.crack *= 0.985; }
       let x = (yl + yr) * 0.5 + inr * 0.5 + tk + kn * 0.6 + cr;
       // muffler
       const y = b0 * x + b1 * this.x1 + b2 * this.x2 - a1 * this.y1 - a2 * this.y2; this.x2 = this.x1; this.x1 = x; this.y2 = this.y1; this.y1 = y;
