@@ -548,6 +548,15 @@ const CARS = [
       { body: 0xd9483b, acc: 0xf0ede4, style: 'twin' },
       { body: 0x1d2f6f, acc: 0xf08a2c, style: 'side' },
       { body: 0x2bb673, acc: 0xf0ede4, style: 'band' } ] },
+  { id: 'aiguille', name: 'Aiguille 1800', tag: 'Rear-engined featherweight. Sublime on tarmac, nervous on gravel.', price: 7000,
+    L: 25, W: 13, hood: 3, roof: 7, cab0: 6, cab1: 16, rakeF: 1.5, rakeR: 2.0, nose: 3, tail: 0, wr: 3, wf: 18, spoiler: 'louvre',
+    power: 0.86, top: 0.94, grip: 1.08, steer: 1.14, loose: 0.84, drive: 'rwd',
+    paints: [
+      { body: 0x2a5fb8, acc: 0xf2efe6, style: 'twin' },
+      { body: 0xf2efe6, acc: 0x2a5fb8, acc2: 0xd0362e, style: 'center' },
+      { body: 0xf2c230, acc: 0x1d1d24, style: 'side' },
+      { body: 0xb8302a, acc: 0xf2efe6, style: 'band' },
+      { body: 0xa8adb6, acc: 0x2a5fb8, style: 'split' } ] },
   { id: 'hopper', name: 'Dune Hopper', tag: 'Long-travel buggy. Floats over sand and bumps.', price: 12000,
     L: 25, W: 15, hood: 3, roof: 8, wr: 2, wf: 18, buggy: 1,
     power: 0.98, top: 0.9, grip: 0.98, steer: 1.0, loose: 1.3, drive: 'rwd',
@@ -631,6 +640,7 @@ function buildCarVox(sp, pt, o) {
   const rz = roof;
   if (sp.spoiler === 'lip') v.box(sp.cab0 - 1, 2, rz, sp.cab0, W - 2, rz + 1, DK);
   if (sp.spoiler === 'duck') v.box(0, 1, hood + 1, 2, W - 1, hood + 2, shadeCol(B, 0.8));
+  if (sp.spoiler === 'louvre') for (let x = 1; x < sp.cab0 - 1; x += 2) v.box(x, 3, hood, x + 1, W - 3, hood + 1, DK);
   if (sp.spoiler === 'wing' || sp.spoiler === 'bigwing') {
     const wz = sp.spoiler === 'bigwing' ? roof : roof - 1, wl = sp.spoiler === 'bigwing' ? 4 : 3;
     v.box(0, 0, wz, wl, W, wz + 1, pt.acc);
@@ -1308,6 +1318,257 @@ def('rock_jp', { N: 32, col: 4, grain: 0.05 }, () => vRock({ r: 5, h: 4, c: [0x6
 def('bush_jp', { N: 16, grain: 0.06 }, () => vBush({ r: 4, h: 4, c: [0x2f6a38, 0x3f8443, 0x5a9e4a], seed: 131, flower: 0xf5b5cc }));
 def('trophy', { N: 96, shadow: false }, () => { const v = new Vox(14, 14, 22), G = 0xe8c040, D = 0xb8902a; v.box(3, 3, 0, 11, 11, 3, 0x3a2a22); v.cyl(7, 7, 3, 8, 1.5, D); v.cyl(7, 7, 8, 18, t => 2.5 + t * 3.5, (x, y, z) => hashf(x, y, z) < 0.2 ? 0xfff0a0 : G); v.cyl(7, 7, 17, 18, 5, 0x8a6a1a); for (let z = 11; z < 17; z++) { v.set(0 + (z < 13 || z > 15 ? 1 : 0), 7, z, G); v.set(13 - (z < 13 || z > 15 ? 1 : 0), 7, z, G); } return v; });
 
+// ---- Iceland and the Alps ----
+// ----- Iceland -----
+const IS_MOSS = [0x6f8458, 0x84996a, 0x9aae7a, 0xb4c48e];
+// lava rock, dark and porous, with grey-green moss on top
+for (let i = 0; i < 3; i++) def('lava' + i, { N: 32, col: 2.5 + i * 1.6, grain: 0.08 }, () => {
+  const v = vRock({ r: 3 + i * 2, h: 2 + i * 1.3, c: [0x232328, 0x33343a, 0x46474e], seed: 300 + i });
+  v.paint((x, y, z, c, top) => {
+    if (top && hashf(x, y, 310 + i) < 0.55) return IS_MOSS[(hashf(x + 3, y, z) * 4) | 0];
+    if (!top && hashf(x, y, z + 40) < 0.12) return 0x5a3a30; // rusty iron in the stone
+    return null;
+  });
+  return v;
+});
+// soft moss cushions over old lava: the whole landscape is made of these
+for (let i = 0; i < 2; i++) def('moss' + i, { N: 16, shadow: false, outline: 'soft' }, () => {
+  const v = new Vox(16, 16, 5), rnd = mulberry32(320 + i), col = speck([[IS_MOSS[0], 2], [IS_MOSS[1], 4], [IS_MOSS[2], 3], [IS_MOSS[3], 1]], 321 + i);
+  for (let k = 0; k < 5 + i * 2; k++) v.ell(8 + (rnd() - 0.5) * 8, 8 + (rnd() - 0.5) * 8, 0, 2.5 + rnd() * 2.5, 2.5 + rnd() * 2, 1.5 + rnd() * 1.8, col);
+  return v;
+});
+def('birch_is', { N: 16, col: 1.5 }, () => vBush({ r: 4, h: 5, c: [0x4f6e36, 0x678a42, 0x86a656], seed: 330 }));
+def('lupine', { N: 16, shadow: false }, () => {
+  const v = new Vox(11, 11, 9), rnd = mulberry32(331);
+  v.ell(5.5, 5.5, 0, 4, 4, 2.4, leaf(0x3f6a34, 0x4f7e3e, 0x62924a, 332));
+  for (let k = 0; k < 7; k++) {
+    const x = 2 + rnd() * 7, y = 2 + rnd() * 7, top = 5 + rnd() * 3;
+    for (let z = 2; z < top; z++) v.set(x, y, z, z > top - 4 ? (z % 2 ? 0x7c5bc8 : 0x9d80e0) : 0x4f7e3e);
+    v.set(x, y, top, 0xc4b4f0);
+  }
+  return v;
+});
+def('cairn', { N: 16, col: 2.2, grain: 0.1 }, () => {
+  const v = new Vox(9, 9, 13), col = speck([[0x6d6b66, 3], [0x85837c, 4], [0x9b988f, 2], [0xa8b07a, 1]], 340);
+  for (let k = 0; k < 6; k++) { const r = 3.6 - k * 0.45; v.ell(4.5 + (k % 2 ? 0.4 : -0.3), 4.5 + (k % 3 ? -0.3 : 0.3), 1 + k * 2, r, r * 0.9, 1.4, col); }
+  return v;
+});
+// Icelandic road stakes: a yellow post with a reflector, every few metres along the edge
+def('stake_is', { N: 1, col: 1, knock: true, shadow: false }, () => { const v = new Vox(4, 4, 12); v.box(1, 1, 0, 3, 3, 12, (x, y, z) => z > 9 ? 0x1b1b20 : 0xf2c230); v.set(1, 0, 10, 0xf7f5ee, 2); v.set(2, 0, 10, 0xf7f5ee, 2); return v; });
+def('bale_white', { N: 32, col: 4, knock: true }, () => {
+  const v = new Vox(10, 9, 9);
+  for (let x = 1; x < 9; x++) for (let y = 0; y < 9; y++) for (let z = 0; z < 9; z++) {
+    const dy = y + 0.5 - 4.5, dz = z + 0.5 - 4.2;
+    if (dy * dy + dz * dz <= 16) v.set(x, y, z, (x === 1 || x === 8) ? 0xdfe6dc : (hashf(x, y, z) < 0.15 ? 0xe6ece2 : 0xf4f6f0));
+  }
+  return v;
+});
+// turf farmhouse: three gables side by side under grass roofs, white wooden fronts
+function vTurf(o, night) {
+  const G = o.g, gw = 9, d = o.d, H = 5, w = G * gw;
+  const v = new Vox(w + 2, d + 3, H + 7);
+  const turf = speck([[0x4f7a38, 3], [0x5f8c40, 4], [0x739e4c, 2], [0x8a7a52, 1]], o.seed);
+  const wall = speck([[0x6f6448, 3], [0x7f7352, 3], [0x5f7a3c, 2]], o.seed + 1);
+  v.box(0, 0, 0, w + 2, d + 2, H, wall);
+  for (let g = 0; g < G; g++) {
+    const x0 = 1 + g * gw;
+    for (let k = 0; k < 6; k++) { // turf roof, rounded at the ridge
+      const z = H + k, xa = x0 - 1 + k, xb = x0 + gw - k;
+      if (xa > xb) break;
+      v.box(xa, 0, z, xb + 1, d + 2, z + 1, turf);
+    }
+    // the white gable front, with a door or a window and a dark trim
+    for (let z = 1; z < H + 5; z++) for (let x = x0; x < x0 + gw - 1; x++) {
+      const k = z - H; if (k >= 0 && (x < x0 + k || x > x0 + gw - 2 - k)) continue;
+      const cx = x0 + (gw - 2) / 2, edge = k >= 0 && (x === x0 + k || x === x0 + gw - 2 - k);
+      let c = (x - x0) % 2 ? 0xf2efe6 : 0xe4e0d4;
+      if (edge || z === H) c = o.trim;
+      if (g === o.doorG && Math.abs(x + 0.5 - cx - 0.5) < 1.2 && z < 4) c = o.door;
+      else if (g !== o.doorG && Math.abs(x + 0.5 - cx - 0.5) < 1.2 && (z === 2 || z === 3)) c = night && hashf(x, g, o.seed) < 0.8 ? 0xffd77a : 0x2c3d57;
+      else if (Math.abs(x + 0.5 - cx - 0.5) < 0.8 && z === H + 2) c = night ? 0xffd77a : 0x2c3d57;
+      v.set(x, d + 2, z, c, (c === 0xffd77a) ? 2 : 1);
+    }
+  }
+  if (o.chimney) v.box(Math.round(w * 0.6), 4, H + 4, Math.round(w * 0.6) + 2, 6, H + 7, 0x6a645c);
+  return v;
+}
+def('turf_house', { N: 96, col: [14, 9], night: true }, (n) => vTurf({ g: 3, d: 14, trim: 0x2a2a30, door: 0x8a2a24, doorG: 1, seed: 350, chimney: 1 }, n));
+def('turf_small', { N: 96, col: [10, 8], night: true }, (n) => vTurf({ g: 2, d: 12, trim: 0xa8342c, door: 0x2a4a7a, doorG: 0, seed: 352 }, n));
+// the little black church: tarred wood, white windows, a short tower
+def('church_is', { N: 96, col: [8, 12], night: true }, (n) => {
+  const v = vHouse({ w: 14, d: 20, wallH: 9, roof: 'gable', wall: 0x1f1f24, roofC: 0x18181c, door: 0xf2efe6, glass: 0xf2efe6, seed: 360, floors: 1 }, n);
+  const big = new Vox(v.sx, v.sy + 6, v.sz + 10);
+  for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x, y, z, v.col(x, y, z), v.get(x, y, z));
+  const tx = Math.floor(v.sx / 2) - 3, ty = v.sy - 1;
+  big.box(tx, ty, 0, tx + 6, ty + 6, 15, (x, y, z) => (z === 11 || z === 12) && (x === tx + 2 || x === tx + 3) ? (n ? 0xffd77a : 0xf2efe6) : 0x1f1f24);
+  for (let k = 0; k < 4; k++) big.box(tx + k, ty + k, 15 + k * 2, tx + 6 - k, ty + 6 - k, 17 + k * 2, 0x18181c);
+  big.box(tx + 2, ty + 2, 23, tx + 4, ty + 4, 26, 0xf2efe6);
+  big.box(tx + 2, ty + 5, 0, tx + 4, ty + 6, 5, 0xf2efe6); // door
+  return big;
+});
+def('farm_is', { N: 96, col: [12, 8], night: true }, (n) => vHouse({ w: 22, d: 13, wallH: 8, roof: 'gable', wall: 0xeeeee8, roofC: 0xb8342c, door: 0x2a4a7a, chimney: 1, chimC: 0xeeeee8, seed: 365 }, n));
+def('farm_shed', { N: 96, col: [14, 9], night: true }, (n) => vHouse({ w: 26, d: 16, wallH: 9, roof: 'gable', wall: 0xa8473a, roofC: 0x7a7e86, door: 0xeeeee8, floors: 0, seed: 366 }, n));
+// Icelandic horses: small, stocky, shaggy manes in every colour
+const IS_HORSES = [[0x8a4a2a, 0xe8d8b0], [0x2a2420, 0x15120f], [0xb8b2a8, 0xeeeae2], [0x6a4228, 0x1f1a18], [0xd8b070, 0xf2e8cc]];
+IS_HORSES.forEach((hc, i) => def('horse' + i, { N: 32, col: 3, knock: false }, () => vQuad({
+  L: 7, W: 4, leg: 3, h: 7, neck: 3, lean: 0.55, body: hc[0], headL: 3, headH: 2,
+  legC: i === 2 ? 0x8a847a : shadeCol(hc[0], 0.75),
+  extra: (v, x0, y0, hx, hz) => {
+    for (let k = 0; k < 4; k++) { v.set(x0 + 6 + Math.floor(k * 0.55), y0 + 1, 7 + k, hc[1]); v.set(x0 + 6 + Math.floor(k * 0.55), y0 + 2, 8 + k, hc[1]); } // mane
+    v.set(hx + 1, y0 + 1, hz + 2, hc[1]); v.set(hx + 1, y0 + 2, hz + 2, hc[1]); // forelock
+    v.box(x0 - 1, y0 + 1, 3, x0, y0 + 3, 7, hc[1]); // long tail
+  },
+})));
+def('swan', { N: 32, col: 0, shadow: false }, () => vQuad({ L: 4, W: 2, leg: 0, h: 3, neck: 4, lean: 0.15, body: 0xf7f8f4, head: 0xf7f8f4, headL: 2, headH: 1, extra: (v, x0, y0, hx, hz) => { v.set(hx + 2, y0, hz, 0xe0902c); v.set(hx + 2, y0 + 1, hz, 0x1b1b20); } }));
+// big-wheeled highland jeep, for the camps
+def('superjeep', { N: 48, col: [10, 6] }, () => {
+  const v = new Vox(20, 12, 13), B = 0x2f2f36;
+  v.box(1, 2, 4, 19, 10, 8, B); v.box(6, 2, 8, 16, 10, 11, B); v.box(6, 3, 8, 15, 9, 10, 0x3b5578);
+  v.box(15, 3, 8, 16, 9, 10, 0x4a6890); v.box(7, 3, 11, 15, 9, 12, 0x3a3a42); // roof rack
+  v.box(8, 4, 12, 13, 8, 13, 0xd9483b);
+  for (const x of [2, 14]) for (const y of [0, 9]) { v.box(x, y, 0, x + 5, y + 3, 6, 0x16161b); v.box(x + 1, y === 0 ? 0 : 11, 2, x + 4, y === 0 ? 1 : 12, 4, 0x9a9aa6); }
+  v.box(19, 3, 5, 20, 9, 7, 0x2c2c33); v.set(19, 3, 7, 0xfff2b0, 2); v.set(19, 8, 7, 0xfff2b0, 2);
+  return v;
+});
+// a geyser: a pale sinter mound round a hot blue pool, and its steam in two frames
+function vGeyser(f) {
+  const v = new Vox(24, 24, 46), rnd = mulberry32(380 + f);
+  v.ell(12, 12, 0, 10, 10, 2.2, speck([[0xd8d2c2, 4], [0xc4bcaa, 3], [0xd8b27a, 1], [0xa89e8a, 1]], 381));
+  v.cyl(12, 12, 1, 3, 3.6, 0xb8e2e8, 3); v.cyl(12, 12, 1, 3, 2.4, 0x3fb4c8, 3);
+  const steam = (x, y, z) => hashf(x, y, z + f * 7) < 0.3 ? 0xdde4ea : 0xf4f6f8;
+  const top = f ? 44 : 26, drift = f ? 1.5 : 4;
+  for (let z = 3; z < top; z++) {
+    const t = (z - 3) / (top - 3), r = f ? 1.2 + t * 3.5 : 2.2 + t * 4.6;
+    const cx = 12 + Math.sin(z * 0.3 + f) * 0.8 + t * drift, cy = 12 + t * drift * 0.4;
+    for (let k = 0; k < 3; k++) {
+      const a = rnd() * TAU, d = rnd() * r * 0.6;
+      v.ell(cx + Math.cos(a) * d, cy + Math.sin(a) * d, z, r * 0.7, r * 0.7, 1, steam, 3);
+    }
+  }
+  return v;
+}
+def('geyser_a', { N: 8, col: 5, shadow: false }, () => vGeyser(0));
+def('geyser_b', { N: 8, col: 5, shadow: false }, () => vGeyser(1));
+// a waterfall off a basalt cliff into a blue pool; the water moves between two frames
+function vFoss(f) {
+  const W = 36, D = 28, H = 24, v = new Vox(W, D, H + 2);
+  const bas = (x, y, z) => { const col = Math.floor(x / 2) + Math.floor(y / 2) * 3; return (x % 2 === 0 || y % 2 === 0) ? 0x2a2b30 : [0x3a3c42, 0x44464c, 0x34363b][col % 3]; };
+  // a horseshoe of cliff open toward +y, the pool in the middle
+  for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) {
+    const dx = Math.abs(x + 0.5 - W / 2) / (W / 2), back = 9, round = 7;
+    const lim = y >= back + round ? 0.5 : y > back ? 0.5 * Math.sqrt(1 - Math.pow((back + round - y) / round, 2)) : -1;
+    const inner = dx < lim;
+    const h = inner ? 0 : Math.round(H - 6 + hashf(x >> 1, y >> 1, 390) * 6);
+    for (let z = 0; z < h; z++) v.set(x, y, z, bas);
+    if (h) v.set(x, y, h, speck([[0x5f8c40, 3], [0x739e4c, 3], [0x84996a, 2]], 391)(x, y, h));
+  }
+  // pool
+  for (let y = 9; y < D; y++) for (let x = 0; x < W; x++) if (!v.get(x, y, 0)) v.set(x, y, 0, y > D - 4 ? 0x2e2e32 : (hashf(x, y, 392) < 0.15 ? 0x6ec8d4 : 0x3a9cb4), 3);
+  // the fall: a ribbon down the back wall, striped differently in each frame
+  const fx0 = W / 2 - 3, fx1 = W / 2 + 3;
+  for (let z = 1; z <= H; z++) for (let x = fx0; x < fx1; x++) {
+    let y = D - 1; while (y > 0 && !v.get(x, y, z)) y--;
+    if (!v.get(x, y, z)) continue;
+    v.set(x, y + 1, z, ((z + x + f * 2) % 4 < 2) ? 0xf4fafc : 0xc8e8f0, 3);
+  }
+  // spray and foam where it lands
+  for (let k = 0; k < 50; k++) { const a = hashf(k, f, 393) * Math.PI, r = 1 + hashf(k, 1, 394 + f) * 6; v.set(W / 2 + Math.cos(a) * r, 17 + Math.sin(a) * r * 0.8, 1 + ((hashf(k, 2, 395 + f) * 3) | 0), 0xf4fafc, 3); }
+  return v;
+}
+def('foss_a', { N: 48, col: [16, 12], grain: 0.03 }, () => vFoss(0));
+def('foss_b', { N: 48, col: [16, 12], grain: 0.03 }, () => vFoss(1));
+// basalt columns: hexagon-ish pillars stepping up like organ pipes
+def('basalt', { N: 48, col: 12, grain: 0.04 }, () => {
+  const v = new Vox(34, 34, 28), rnd = mulberry32(400);
+  for (let gy = 0; gy < 11; gy++) for (let gx = 0; gx < 11; gx++) {
+    const cx = 2 + gx * 3 + (gy % 2) * 1.5, cy = 2 + gy * 2.7, d = Math.hypot(cx - 17, cy - 15);
+    if (d > 14) continue;
+    const hgt = Math.round(24 - d * 1.2 - rnd() * 5 + (gy % 3) * 2);
+    if (hgt < 3) continue;
+    const c = [0x2f3136, 0x393b41, 0x44464d][(gx + gy * 2) % 3];
+    v.cyl(cx, cy, 0, hgt, 1.25, (x, y, z) => z === hgt - 1 ? shadeCol(c, 1.55) : (z % 5 === 0 ? shadeCol(c, 0.8) : c));
+  }
+  return v;
+});
+
+// ----- the Alps -----
+for (let i = 0; i < 2; i++) def('larch_snow' + i, { N: 16, col: 2, grain: 0.05 }, () => vConifer({ r: 4 + i, h: 28 + i * 6, th: 4, tiers: 5 + i, c: [0x4a5a3a, 0x5c6c44, 0x74824e], trunk: 0x6a4a34, seed: 410 + i, snow: 0.55 }));
+for (let i = 0; i < 3; i++) def('alprock' + i, { N: 32, col: 3 + i * 1.6, grain: 0.06 }, () => vRock({ r: 4 + i * 2, h: 3 + i * 1.6, c: [0x8a8984, 0xa4a29b, 0xbebab0], seed: 420 + i, snow: 0.6 }));
+// stone and timber chalets with deep snowy roofs and a balcony across the front
+function vChalet(o, night) {
+  const v = vHouse({ w: o.w, d: o.d, wallH: 9, roof: 'gable', wall: o.wood, roofC: o.roofC, door: 0x4a2e1c, shutter: o.shutter, chimney: 1, chimC: 0x8a857a, seed: o.seed, floors: 2 }, night);
+  v.paint((x, y, z, c, top, side) => {
+    if (side && !top && z < 4 && c === o.wood) return speck([[0x8d8a82, 4], [0xa5a299, 3], [0x76736c, 2]], o.seed)(x, y, z);
+    if (side && !top && c === o.wood && (x + z) % 3 === 0 && z >= 4) return shadeCol(o.wood, 0.88);
+    return null;
+  });
+  // balcony on the first floor
+  const by = v.sy - 1;
+  const big = new Vox(v.sx + 2, v.sy + 3, v.sz);
+  for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x + 1, y, z, v.col(x, y, z), v.get(x, y, z));
+  big.box(2, by + 1, 5, v.sx, by + 3, 6, 0x6a4430);
+  for (let x = 2; x < v.sx; x += 2) big.box(x, by + 2, 6, x + 1, by + 3, 8, 0x6a4430);
+  big.box(2, by + 2, 8, v.sx, by + 3, 9, 0x5a3a28);
+  return big.snow(0.92, o.seed);
+}
+def('chalet0', { N: 96, col: [13, 10], night: true }, (n) => vChalet({ w: 22, d: 15, wood: 0x7a4a2c, roofC: 0x4a3a32, shutter: 0x3f6a3a, seed: 430 }, n));
+def('chalet1', { N: 96, col: [12, 9], night: true }, (n) => vChalet({ w: 20, d: 14, wood: 0x8a5a34, roofC: 0x55524c, shutter: 0x9a3a2c, seed: 431 }, n));
+// a village chapel with a square bell tower and a slate spire
+def('chapel_alp', { N: 96, col: [9, 12], night: true }, (n) => {
+  const v = vHouse({ w: 14, d: 20, wallH: 10, roof: 'gable', wall: 0xd9c9a4, roofC: 0x4a5058, door: 0x5a3a26, seed: 440, floors: 1 }, n);
+  const big = new Vox(v.sx, v.sy + 6, v.sz + 16);
+  for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x, y + 6, z, v.col(x, y, z), v.get(x, y, z));
+  const tx = Math.floor(v.sx / 2) - 3;
+  big.box(tx, 0, 0, tx + 7, 7, 20, (x, y, z) => (z >= 16 && z <= 17 && (x === tx + 3 || y === 3)) ? 0x2a2a30 : (z === 15 ? 0xc8b890 : 0xd9c9a4));
+  for (let k = 0; k < 4; k++) big.box(tx + k, k, 20 + k * 2, tx + 7 - k, 7 - k, 22 + k * 2, 0x4a5058);
+  big.set(tx + 3, 3, 28, 0xd9b451); big.set(tx + 3, 3, 29, 0xd9b451);
+  return big.snow(0.7, 441);
+});
+// the café in the village square: a striped awning, a couple of tables
+def('cafe', { N: 96, col: [10, 8], night: true }, (n) => {
+  const v = vHouse({ w: 18, d: 12, wallH: 9, roof: 'hip', pitch: 0.6, wall: 0xe8d6ae, roofC: 0x9a5a3a, tiles: 1, door: 0x3f5a3a, shutter: 0x3f6a8a, seed: 450, floors: 2 }, n);
+  const big = new Vox(v.sx, v.sy + 6, v.sz);
+  for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x, y, z, v.col(x, y, z), v.get(x, y, z));
+  const fy = v.sy;
+  for (let y = fy; y < fy + 4; y++) big.box(2, y, 6 - Math.floor((y - fy) / 2), v.sx - 2, y + 1, 7 - Math.floor((y - fy) / 2), (x) => (x >> 1) % 2 ? 0xc8302a : 0xf2efe6);
+  for (const x of [4, 11]) { big.box(x, fy + 2, 0, x + 1, fy + 3, 3, 0x3a3a42); big.box(x - 1, fy + 1, 3, x + 2, fy + 4, 4, 0xf2efe6); }
+  return big.snow(0.85, 451);
+});
+// kilometre stone: white with a red cap, the old French road markers
+def('borne', { N: 16, col: 1.6, knock: true }, () => { const v = new Vox(5, 4, 8); v.box(1, 1, 0, 4, 3, 5, 0xf2efe6); v.ell(2.5, 2, 5, 1.6, 1.1, 2, 0xc8302a); v.set(2, 3, 3, 0x2a2a30); return v; });
+def('ice_sign', { N: 32, col: 1.5, knock: true }, () => {
+  const v = new Vox(9, 2, 15); v.box(4, 0, 0, 5, 2, 8, 0x6a6a72);
+  for (let z = 7; z < 15; z++) { const hw = Math.round((14 - z) * 0.62); for (let x = 4 - hw; x <= 4 + hw; x++) { const edge = x === 4 - hw || x === 4 + hw || z === 7; v.set(x, 0, z, edge ? 0xd0362e : 0xf7f5ee, 3); } }
+  for (const [x, z] of [[4, 8], [4, 9], [4, 10], [3, 9], [5, 9], [3, 8], [5, 10], [3, 10], [5, 8]]) v.set(x, 0, z, 0x2c6bb3, 3); // snowflake
+  return v;
+});
+// the summit sign of the col
+def('col_sign', { N: 48, col: [6, 1.5] }, () => {
+  const v = new Vox(22, 3, 18);
+  for (const x of [2, 19]) v.box(x, 1, 0, x + 1, 2, 10, 0x6a4a2c);
+  v.box(0, 0, 9, 22, 2, 18, (x, y, z) => (x === 0 || x === 21 || z === 9 || z === 17) ? 0xf2efe6 : 0x6a3e22, 3);
+  for (const [x0, z0] of [[3, 14], [3, 11]]) for (let x = x0; x < 19; x++) if ((x + z0) % 4 !== 0) v.set(x, 0, z0 + (x % 7 === 0 ? 1 : 0), 0xf2efe6, 3);
+  return v.snow(0.5, 461);
+});
+// fans with red flares at the night stages: two frames, the flare waved about
+function vFlareFan(i, up) {
+  const v = vPerson(i, up, { shirt: [0x2a2a33, 0x8a2a24, 0x2a4a7a, 0x3a5a3a][i % 4] });
+  const big = new Vox(7, 5, 16);
+  for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x + 1, y, z, v.col(x, y, z), v.get(x, y, z));
+  const fx = up ? 5 : 6, fz = up ? 12 : 8;
+  big.set(fx, 2, fz - 1, 0x3a3a42); big.set(fx, 2, fz, 0xff4a2a, 2); big.set(fx, 2, fz + 1, 0xffd23f, 2);
+  big.set(fx - (up ? 1 : 0), 2, fz + 2, 0xd8b8b8, 3); big.set(fx - 1, 1, fz + 3, 0xc8a8a8, 3);
+  return big;
+}
+for (let i = 0; i < 4; i++) { def('flarefan' + i + 'a', { N: 16, col: 1.2 }, () => vFlareFan(i, false)); def('flarefan' + i + 'b', { N: 16, col: 1.2 }, () => vFlareFan(i, true)); }
+def('chamois', { N: 32, col: 2.5 }, () => vQuad({ L: 6, W: 3, leg: 4, h: 7, neck: 3, lean: 0.45, body: 0x8a6a48, legC: 0x3a2e24, head: 0xe8dcc4, headL: 2, extra: (v, x0, y0, hx, hz) => { v.set(hx, y0, hz + 2, 0x1b1b20); v.set(hx, y0 + 2, hz + 2, 0x1b1b20); v.set(hx + 1, y0 + 1, hz + 1, 0x2a2420); } }));
+def('cow_alp', { N: 32, col: 4, knock: false }, () => vQuad({ L: 10, W: 5, leg: 3, h: 8, neck: 1, lean: 0.3, body: 0x8a5a3a, legC: 0x6a4a30, head: 0xd8c8a8, headL: 3, headH: 3,
+  pattern: (x, y, z) => hashf(x >> 1, y, z >> 1) < 0.25 ? 0xf0ece2 : 0x8a5a3a,
+  extra: (v, x0, y0, hx, hz) => { v.set(hx, y0 + 2, hz - 1, 0xd9b451); v.set(hx + 1, y0, hz + 3, 0xe8dcc4); v.set(hx + 1, y0 + 4, hz + 3, 0xe8dcc4); } }));
+FLAGS.is = [[0x2456a9, 0xd0362e, 0x2456a9], 0];
+FLAGS.fr = [[0x2456a9, 0xf5f5f5, 0xd0362e], 1];
+for (const k of ['is', 'fr']) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
+
 // ==== 20_tracks.js ====
 // ---------- surfaces ----------
 // lat: sideways grip, trac: traction under power, drag: rolling resistance, bump: shake
@@ -1403,6 +1664,7 @@ function buildTrack(script, baseSurf, baseW) {
     else if (c === 'v') zones.push({ t: 'village', i0: i, i1: i + Math.round(+arg / STEP) });
     else if (c === 'x') zones.push({ t: 'crowd', i0: i, i1: i + Math.round(+arg / STEP) });
     else if (c === 'm') marks.push({ t: 'land', i, model: p[0], side: p[1] === 'l' ? -1 : 1, off: +(p[2] || 60) });
+    else if (c === 'i') marks.push({ t: 'icewarn', i });
   }
   const finishI = X.length - 1;
   straight(420);
@@ -1516,7 +1778,13 @@ const STAGE_SCRIPTS = {
  "ma3": "s120 l50,230 s39 r43,191 s34 l84,122 r41,161 r167,133 s17 l56,127 r40,91 l49,97 r40,93 l34,167 r44,197 l45,209 s45 r13,251 s44 s45 l94,40 s61 l98,51 s48 r65,111 s47 s50 tdirt s300 tsand r159,133 s22 l41,129 r50,117 l56,94 r44,81 s28 l49,207 r50,107 l46,85 r45,86 l52,96 s45 c r36,204 l75,67 r51,127 s67 l168,37 s83 r48,112 l39,121 r41,115 s69 s52 j s147 r56,245 s43 r60,58 s60 s56 l93,41 s43 r56,97 l52,183 s69 s50 v220 s220 s103 r17,355 s99 r69,105 s300 r75,118 s52 l59,203 s37 l101,50 s50 s100 g s126 l45,128 r42,117 l39,126 r43,118 l59,218 s51 c r48,97 l40,123 r37,107 l35,128 s67 s72 r140,40 s60 s152 j s71 s50 tdirt s280 tsand r44,242 s44 s232 l42,193 s54 l74,98 s59 r43,167 s54 l54,123 r49,107 l46,93 l54,116 s19 s83 r168,37 s109 s112 j s204 l47,113 r38,98 l38,123 s41 l134,129",
  "jp1": "s120 l39,170 r54,97 s48 l57,105 r42,112 l49,91 r36,107 l99,66 s23 r90,58 l51,94 r52,98 l32,88 r54,82 r48,106 l46,86 r42,121 s30 s160 l57,119 r56,98 l34,86 s35 l63,199 r23,224 s37 l45,130 s37 s50 x110 s81 r157,34 s88 c s161 l41,117 s185 l66,193 s24 l38,102 r48,123 l36,124 s36 r76,68 s37 l68,198 s51 r46,129 l33,85 r55,88 l37,102 s23 l71,66 s63 r59,221 s23 s50 v240 s240 l76,115 s190 c l25,250 s52 s98 r163,37 s99 l92,50 s37 s169 l49,84 r40,87 l50,91 r99,57 s25 s200 l57,241 r28,319 s36 l44,117 s55 s68 r96,44 s46 l34,123 r36,122 l57,125 s55 l43,134 s49",
  "jp2": "s120 s161 l48,92 r47,107 l43,106 r44,102 s168 l23,303 s68 r106,58 l56,120 r68,71 s68 l67,97 s47 r101,69 s66 s64 l158,41 s53 s200 s50 s60 b s70 l21,341 s69 r38,121 l36,113 r46,106 s34 r71,70 l83,134 s31 s229 l92,93 s44 c r39,185 s30 s75 r141,41 s81 l43,191 s82 l140,42 s99 s65 r85,43 s66 l49,101 s50 v260 s120 r90,42 s120 r32,87 l50,122 r53,125 l51,101 r114,137 s158 l38,105 r48,126 l44,115 s16 l62,138 s36 s89 l152,42 s57 r99,65 r100,57 s64 l90,97 s16 r44,209 s42 c l16,250 s28 s50 s60 b s70 r60,246 s50 l43,106 s16 r74,55 s65 l61,92 r63,219 s54 l61,246 s47 s130 l70,129 r89,109 s67 s89 l163,36 s85 r22,330 s44 r58,133 l37,113 r45,103 l52,112 r35,98 s36 s101 l142,39 s90",
- "jp3": "s120 l80,135 s45 r60,192 s50 s117 s59 l95,43 s58 r91,62 s39 l83,134 s19 r54,133 s79 l96,43 s50 s146 r18,222 s60 r88,97 s18 r47,129 l38,124 r48,104 l50,93 s35 l99,59 s52 r145,165 s54 l58,86 r46,99 l35,126 s65 l77,51 r35,111 l41,83 r38,86 l35,88 r63,114 r64,223 s36 l92,58 s63 r26,341 s61 c s50 v220 s220 r54,228 s29 l99,59 s39 s60 r164,41 s68 l68,67 r32,117 l55,106 r52,82 l45,104 s167 r63,165 s19 l47,128 r57,102 l47,82 r39,127 s55 r156,178 l44,102 r44,95 l35,119 s62 l55,84 r34,87 l49,118 s79 l92,44 s40 r26,345 s57 l51,109 r34,95 l46,99 s16 r45,235 r42,94 l43,123 r49,120 s50 x110 s78 c r157,38 s76 l71,118 s19 s112 l95,65 r145,129 s34 l15,314 l69,217 s38 l96,70 r48,98 s70 r84,62 s49 s104 l141,40 s66 r87,129 s20 l55,101 s70 l163,34 s88 r88,109 s60 l65,63 r76,52 s66 r70,179 s47 l49,214 s17 r65,168 s18 l80,61 s20 r36,213 s37 l106,71 r62,196"
+ "jp3": "s120 l80,135 s45 r60,192 s50 s117 s59 l95,43 s58 r91,62 s39 l83,134 s19 r54,133 s79 l96,43 s50 s146 r18,222 s60 r88,97 s18 r47,129 l38,124 r48,104 l50,93 s35 l99,59 s52 r145,165 s54 l58,86 r46,99 l35,126 s65 l77,51 r35,111 l41,83 r38,86 l35,88 r63,114 r64,223 s36 l92,58 s63 r26,341 s61 c s50 v220 s220 r54,228 s29 l99,59 s39 s60 r164,41 s68 l68,67 r32,117 l55,106 r52,82 l45,104 s167 r63,165 s19 l47,128 r57,102 l47,82 r39,127 s55 r156,178 l44,102 r44,95 l35,119 s62 l55,84 r34,87 l49,118 s79 l92,44 s40 r26,345 s57 l51,109 r34,95 l46,99 s16 r45,235 r42,94 l43,123 r49,120 s50 x110 s78 c r157,38 s76 l71,118 s19 s112 l95,65 r145,129 s34 l15,314 l69,217 s38 l96,70 r48,98 s70 r84,62 s49 s104 l141,40 s66 r87,129 s20 l55,101 s70 l163,34 s88 r88,109 s60 l65,63 r76,52 s66 r70,179 s47 l49,214 s17 r65,168 s18 l80,61 s20 r36,213 s37 l106,71 r62,196",
+ "is1": "r102,56 l72,150 s280 j l21,256 s150 j r73,332 l44,63 r15,333 s150 mbasalt,l,95 j l72,75 l59,160 r38,216 s114 c r34,319 l60,196 s221 s50 x110 j r35,157 l75,115 r37,90 r68,112 l27,140 r37,338 r62,309 r75,133 s225 j l74,289 r34,155 l74,85 s64 c l103,80 s216 j r41,147 s56 mgeyser_a,r,80 r28,143 l65,215 s262 j r69,217 s272 j l93,86 r33,230 s115 l49,155",
+ "is2": "s66 l96,84 r16,156 r42,304 s135 r102,108 r96,120 s89 s40 x110 l94,61 s128 s70 f s80 l100,81 r107,135 s71 r97,70 l83,137 r90,125 l46,241 s49 r68,69 s45 l109,104 s101 r58,310 s118 c l65,140 r41,118 l26,309 s19 mfoss_a,r,130 l41,70 l48,237 r16,277 s72 l73,46 s126 s70 f s80 r44,43 r67,62 s45 l33,87 s100 l50,131 s149 r54,107 s52 l55,327 s157 s60 b s70 r25,294 l87,41 l37,49 r51,286 s48 r107,78 l105,102 r102,124 r54,120 l33,41 l55,56 s58 c r38,65 l29,84 s97 r20,312 s60 r58,58 l57,53 s151 s70 f s80 r28,212 s25 l52,44 s101 r52,248 l60,93 s120 r73,63 r42,301 s75 l67,81 l51,229 r78,50 r93,84 s110 l65,41 s39 r36,54 r55,59",
+ "is3": "r48,194 s160 j r65,65 s65 l52,114 l43,248 s127 r25,176 l73,53 s110 r76,111 s97 l66,64 l70,82 r56,308 r57,100 l80,54 s128 l36,135 s129 l33,40 s108 r95,58 r66,70 s62 l32,58 l64,97 s92 r29,279 r52,288 r46,45 r51,282 s100 c l51,325 s126 s150 g s190 l52,63 l28,249 s136 s50 v240 s240 r83,56 s90 mgeyser_a,r,70 s30 mgeyser_a,r,130 l107,118 s56 l40,62 r105,133 l93,88 s82 r32,64 l28,217 r46,136 s21 l74,45 r41,176 l51,54 r102,105 r30,292 s78 l55,245 s67 l81,62 l51,49 r109,129 l62,72 r52,176 l56,225 s91 c l57,65 l30,61 l37,325 s84 r61,43 s117 r82,135 s51 l46,174 r60,253 s53 mfoss_a,l,140 r41,238 s102 l44,213 s146 s40 x110 l71,104 r46,191 l32,95 r57,254 l83,45 r43,251 r46,63 l32,232 s84 l88,73 s76 r66,77 r69,48 s71 r31,50",
+ "fr1": "l81,40 r80,110 s53 l92,48 s105 r96,79 s55 l73,48 r27,319 s32 s30 x110 r44,106 l54,94 l82,63 s122 r169,40 s85 l165,40 s90 i s30 tice s90 ttarmac r116,78 s59 l20,306 r42,92 l30,187 r80,50 l71,49 l47,39 s59 r59,41 l67,47 s84 c r47,38 r73,59 l77,64 s69 r26,295 l70,122 r94,51 s108 l41,42 s33 r99,108 s48 l62,51 s48 s40 x140 mcol_sign,r,40 l20,207 l26,312 l91,56 s125 r175,40 s139 l178,40 s82 r178,40 s78 l49,68 s106 l20,187 s77 c i s30 tice s90 ttarmac r59,56 s30 l37,305 r95,60 r30,105 s62 r63,47 l71,62 l82,69 s127 r170,40 s119 l177,40 s124 r169,40 s123 l168,40 s73 r40,67 l18,226 l17,233 s107 r36,63 s28 l62,52 r53,107 s107 l58,53",
+ "fr2": "r89,66 l17,283 s51 l38,161 l61,103 r42,128 s17 r54,246 s156 r71,100 l108,111 s143 l82,47 r34,138 s40 l101,89 s122 i s30 tice s90 ttarmac r27,239 s46 r43,136 r109,92 s27 l80,98 s165 r35,103 s139 s110 g s196 l97,69 r92,61 l99,114 r86,43 l30,54 r43,59 s82 l47,264 l79,112 l60,50 s45 c r100,131 l56,107 s138 r21,223 s65 l74,45 r58,228 s158 r91,124 s120 s40 v260 s260 r39,70 s124 r56,201 s124 r37,215 l93,56 l69,105 r86,80 l40,193 s99 l33,109 s94 c r61,93 l18,206 l97,126 r98,94 l35,162 r76,67 s153 s110 g s196 l74,45 r75,126 l86,62 s124 r102,92 s55 r74,94 s125 l55,312 s28 s40 x110 r38,293 l58,41 l48,108 s135 l46,191 l29,92 r44,135 s124 r40,180 l62,138 l91,130",
+ "fr3": "l81,40 r80,110 s53 l92,48 s105 r96,79 s55 l73,48 r27,319 s32 r44,106 l54,94 l82,63 s122 i s30 tice s90 ttarmac r169,40 s85 l165,40 s90 r116,78 s59 l20,306 r42,92 l30,187 r80,50 l71,49 l47,39 s59 r59,41 l67,47 s84 s40 v220 s220 r47,38 r73,59 l77,64 s69 tsnow w46 r26,295 l70,122 r94,51 s108 c l41,42 s33 r99,108 s48 l62,51 s48 l20,207 l26,312 l91,56 s125 s30 x140 r175,40 s139 l178,40 s82 r178,40 s78 ttarmac w44 l49,68 s106 l20,187 s77 r59,56 s30 l37,305 r95,60 r30,105 s62 r63,47 l71,62 l82,69 s127 i s30 tice s90 tsnow r170,40 s119 l177,40 s124 r169,40 s123 c l168,40 s73 r40,67 l18,226 l17,233 s107 tsnow w46 r36,63 s28 l62,52 r53,107 s107 l58,53 r16,214 r23,291 l68,38 s23 r77,82 l46,89 s51 s30 x110 r90,104 r81,64 s70 l178,40 s104 ttarmac w44 r167,40 s108 l168,40 s95 r166,40 s135 s40 v220 s220 l112,82 s97 r79,74 l87,55 s30 r56,108 l35,292 s33 l41,89"
 };
 
 // ==== 22_countries.js ====
@@ -1663,7 +1931,46 @@ const COUNTRIES = [
     stages: [
       { id: 'jp1', name: 'Sakura Ridge', tod: 'day', weather: 'clear', blurb: 'Blossom season on the ridge road.' },
       { id: 'jp2', name: 'Kawa Valley', tod: 'dusk', weather: 'rain', blurb: 'Rain in the valley. Two bridges, one town.' },
-      { id: 'jp3', name: 'Midnight Touge', tod: 'night', weather: 'clear', blurb: 'The final stage. The whole pass, in the dark.' },
+      { id: 'jp3', name: 'Midnight Touge', tod: 'night', weather: 'clear', blurb: 'The whole pass, top to bottom, in the dark.' },
+    ],
+  },
+  {
+    id: 'is', name: 'Iceland', rally: 'Rally Eldfjall', surf: 'gravel', width: 48, blurb: 'Black lava gravel across moss and glacier rivers.',
+    theme: {
+      ground: [0x5f7a4a, 0x6f8a52, 0x82995e, 0x93a86a], ground2: [0x2a2a2e, 0x34343a, 0x3f3f45, 0x4a4a50], floor: [0x4f6a40, 0x5a7646, 0x66824c, 0x728e54],
+      patch: 0.5, tuft: 'grass', tuftC: [0xa8b886, 0x4f6a40], hill: 0.85,
+      road: { gravel: { c: [0x2e2e32, 0x3a3a3f, 0x47474c, 0x55555a] } },
+      water: [0x3f8fa0, 0x5aa9b5, 0x86c4c8], shore: [0x2e2e32, 0x6f8458], lake: 0.66, lakeScale: 520,
+      forest: { thr: 0.5, dens: 0.42, m: [['moss0', 6], ['moss1', 5], ['lava0', 3], ['lava1', 2], ['birch_is', 2], ['lupine', 2]] },
+      open: { dens: 0.07, m: [['moss0', 5], ['moss1', 4], ['lava1', 2], ['lava2', 1.2], ['lupine', 3], ['birch_is', 1.5], ['cairn', 0.5], ['bale_white', 0.5]] },
+      side: { dens: 0.3, m: [['stake_is', 6], ['lava0', 2], ['moss0', 2], ['lupine', 1.5]] },
+      village: { houses: [['turf_house', 3], ['turf_small', 3], ['farm_is', 3], ['farm_shed', 1.5], ['church_is', 0.8]], props: [['bale_white', 3], ['superjeep', 1], ['parked2', 1], ['parked0', 1], ['fence', 2], ['cairn', 1]], fence: 'fence' },
+      herd: [['horse0', 2], ['horse1', 1.5], ['horse2', 1.5], ['horse3', 1.5], ['horse4', 1.5], ['sheep_a', 2], ['sheep_b', 1]], herdEvery: 120, rail: 'rail_wood',
+      shoreBirds: 'swan', camp: [['superjeep', 3], ['parked0', 1], ['gazebo0', 1]], campEvery: 360, cliff: [0x1f2024, 0x2c2d32, 0x3a3c42, 0x55585e],
+    },
+    stages: [
+      { id: 'is1', name: 'Svartisandur', tod: 'day', weather: 'clear', blurb: 'Black sand and big crests. Fast, and nowhere to hide.' },
+      { id: 'is2', name: 'Jökulsá', tod: 'day', weather: 'rain', blurb: 'Three glacier rivers to ford, past a waterfall.' },
+      { id: 'is3', name: 'Miðnætursól', tod: 'midnight', weather: 'clear', blurb: 'Midnight, and the sun still up. Geysers and a canyon.' },
+    ],
+  },
+  {
+    id: 'fr', name: 'France', rally: 'Rallye des Cols', surf: 'tarmac', width: 44, blurb: 'Mountain tarmac in winter. Ice in the shade, snow on top.',
+    theme: {
+      ground: [0xc2ccd8, 0xd4dce6, 0xe4eaf1, 0xf2f6fa], ground2: [0x8a8a7c, 0x9c9a88, 0xaeaa96, 0xbebaa6], floor: [0xb0bccb, 0xc2ccd8, 0xd2dbe5, 0xe2e9f0],
+      patch: 0.52, tuft: 'snow', tuftC: [0xffffff, 0xa8b8cc], hill: 0.95,
+      road: { snow: { c: [0x9aa8bc, 0xaebbcd, 0xc2cdda, 0xd4dde8] } },
+      water: [0x5a8aa8, 0x6f9fbc, 0x8ab6cc], shore: [0xb0bccb, 0x9c9a88], lake: 0.72, lakeScale: 480,
+      forest: { thr: 0.46, dens: 0.5, m: [['snowspruce0', 3], ['snowspruce1', 3], ['snowspruce2', 2], ['larch_snow0', 3], ['larch_snow1', 2], ['barebirch0', 0.8]] },
+      open: { dens: 0.055, m: [['alprock0', 2], ['alprock1', 1.5], ['alprock2', 1], ['larch_snow0', 1.5], ['snowdrift', 4], ['snowspruce0', 1]] },
+      side: { dens: 0.32, m: [['rail', 5], ['snowpole', 3], ['snowdrift', 3], ['borne', 0.8], ['wall', 1.5]] },
+      village: { houses: [['chalet0', 4], ['chalet1', 4], ['cafe', 2], ['chapel_alp', 0.7]], props: [['lamp', 3], ['woodpile', 2], ['bench', 1.5], ['parked1', 1], ['parked3', 1], ['fountain', 0.4], ['borne', 1]], fence: 'wall' },
+      herd: [['chamois', 3], ['cow_alp', 1]], herdEvery: 200, campEvery: 380, rail: 'rail_stone', flares: true, cliff: [0x6a6a66, 0x86847e, 0xa4a29b, 0xd8dee6],
+    },
+    stages: [
+      { id: 'fr1', name: 'Col de Turini', tod: 'night', weather: 'clear', blurb: 'The famous night. Hairpins, flares, and ice in the shade.' },
+      { id: 'fr2', name: 'Gorges Blanches', tod: 'day', weather: 'clear', blurb: 'Twice across the gorge, through a stone village.' },
+      { id: 'fr3', name: 'Nuit Blanche', tod: 'dusk', weather: 'snow', blurb: 'The last stage of all. Snow over the top, ice below.' },
     ],
   },
 ];
@@ -1673,6 +1980,7 @@ COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci =
 const RIVALS = [
   { name: 'A. Virtanen', flag: 'fi', pace: 1.06 }, { name: 'L. Moretti', flag: 'it', pace: 1.11 }, { name: 'K. Odhiambo', flag: 'ke', pace: 1.17 },
   { name: 'E. Lindqvist', flag: 'se', pace: 1.24 }, { name: 'G. Pryce', flag: 'wa', pace: 1.32 }, { name: 'Y. Benali', flag: 'ma', pace: 1.42 }, { name: 'H. Sato', flag: 'jp', pace: 1.55 },
+  { name: 'S. Jónsdóttir', flag: 'is', pace: 1.36 }, { name: 'J. Fabre', flag: 'fr', pace: 1.47 },
 ];
 const POINTS = [25, 18, 15, 12, 10, 8, 6, 4];
 const TOD = {
@@ -1680,11 +1988,12 @@ const TOD = {
   sunset: { amb: [255, 196, 150], glow: [255, 140, 60, 0.16] },
   dusk: { amb: [150, 150, 200], lights: true, dark: 0.45 },
   night: { amb: [84, 92, 150], lights: true, dark: 1 },
+  midnight: { amb: [255, 214, 196], glow: [255, 150, 140, 0.18] },
 };
 
 // ==== 23_pars.js ====
 // bot reference times, from tools/pars.js
-const PARS = {"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
+const PARS = {"is1":46.38,"is2":75.49,"is3":86.18,"fr1":59.65,"fr2":68.29,"fr3":93.55,"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
 
 // ==== 30_world.js ====
 // ---------- world: ground texture, water, scenery ----------
@@ -2033,7 +2342,10 @@ function placeScenery(W) {
   const hw = (i) => tr.w[clamp(Math.round(i), 0, tr.n - 1)];
   const at = (fi, off) => trackPoint(tr, clamp(fi, 0, tr.n - 1.001), off, P);
   const curvAt = (i) => Math.abs(tr.k[clamp(Math.round(i), 0, tr.n - 1)]);
-  const person = (x, y, rot) => { const k = (rnd() * 8) | 0; mIdx('p' + k + 'a'); mIdx('p' + k + 'b'); return add('p' + k + 'a', x, y, rot, { anim: 1, space: 2.2 }); };
+  const person = (x, y, rot) => {
+    if (th.flares && W.night && rnd() < 0.22) { const f = (rnd() * 4) | 0; mIdx('flarefan' + f + 'a'); mIdx('flarefan' + f + 'b'); return add('flarefan' + f + 'a', x, y, rot, { anim: 1, space: 2.2 }); }
+    const k = (rnd() * 8) | 0; mIdx('p' + k + 'a'); mIdx('p' + k + 'b'); return add('p' + k + 'a', x, y, rot, { anim: 1, space: 2.2 });
+  };
   const faceRoad = (side, a) => side > 0 ? a - Math.PI : a;
   const arch = (name, i) => {
     at(i, 0); add(name, P.x, P.y, P.a, { force: 1, col: 0 });
@@ -2076,7 +2388,19 @@ function placeScenery(W) {
       for (let i = m.i - 12 - ex; i <= m.i + 8 + ex; i += 4) for (const sd of [-1, 1]) { at(i + 2, sd * (hw(i) + 1.5)); add(th.rail, P.x, P.y, P.a + (sd > 0 ? Math.PI : 0), { force: 1 }); }
     }
     if (m.t === 'ford') for (const sd of [-1, 1]) { at(m.i - 18, sd * (hw(m.i) + 6)); add('board', P.x, P.y, P.a + Math.PI / 2, {}); }
-    if (m.t === 'land') { at(m.i, m.side * (hw(m.i) + m.off)); add(m.model, P.x, P.y, faceRoad(m.side, P.a), { force: 1 }); }
+    if (m.t === 'land') { // a landmark whose name ends in _a has a second frame, _b: it moves
+      const an = /_a$/.test(m.model);
+      // keep big landmarks out of lakes and rivers: further out, or the other side of the road
+      let sd = m.side, off = m.off;
+      for (const [s2, o2] of [[m.side, m.off], [m.side, m.off + 50], [-m.side, m.off], [-m.side, m.off + 50], [m.side, m.off + 110]]) {
+        at(m.i, s2 * (hw(m.i) + o2));
+        const wet = (W.rivers.length && riverAt(W, P.x, P.y) > -30) || lakeAt(W, P.x, P.y, 999) > -0.03;
+        if (!wet) { sd = s2; off = o2; break; }
+      }
+      at(m.i, sd * (hw(m.i) + off)); add(m.model, P.x, P.y, faceRoad(sd, P.a), { force: 1, anim: an });
+      if (an) mIdx(m.model.replace(/_a$/, '_b'));
+    }
+    if (m.t === 'icewarn') for (const sd of [-1, 1]) { at(m.i, sd * (hw(m.i) + 6)); add('ice_sign', P.x, P.y, P.a + Math.PI / 2, {}); }
   }
   // corners
   const tarmac = W.country.surf === 'tarmac';
@@ -2189,7 +2513,7 @@ function placeScenery(W) {
         if (ALIGNED[name]) {
           if (curvAt(fi) > 1 / 110 && name !== 'rail') continue;
           at(fi, side * (h + 4.5)); add(name, P.x, P.y, ta + (side > 0 ? Math.PI : 0), {});
-        } else if (name === 'snowpole') { at(fi, side * (h + 2)); add(name, P.x, P.y, 0, {}); }
+        } else if (name === 'snowpole' || name === 'stake_is') { at(fi, side * (h + 2)); add(name, P.x, P.y, 0, {}); }
         else add(name, x, y, rnd() * TAU, { space: 3 });
         continue;
       }
@@ -2723,6 +3047,14 @@ function stepDebris(dt) {
 
 // ----- lights -----
 let _glow = null, _cone = null;
+let _rglow = null;
+function redGlowSprite() { // flare light: hot red, flickering
+  if (_rglow) return _rglow;
+  _rglow = makeCanvas(96, 96); const x = _rglow.getContext('2d');
+  const g = x.createRadialGradient(48, 48, 2, 48, 48, 48); g.addColorStop(0, 'rgba(255,120,90,0.95)'); g.addColorStop(0.35, 'rgba(255,60,40,0.5)'); g.addColorStop(1, 'rgba(220,30,20,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 96, 96);
+  return _rglow;
+}
 function glowSprite() {
   if (_glow) return _glow;
   _glow = makeCanvas(96, 96); const x = _glow.getContext('2d');
@@ -2741,7 +3073,7 @@ function coneSprite() {
   x.fillStyle = g2; x.fillRect(0, 0, 260, 200);
   return _cone;
 }
-const GLOWS = [['lamp', 60, 16], ['lantern', 36, 8], ['vending', 40, 7], ['cabin', 46, 6], ['cottage', 46, 6], ['sauna', 36, 5], ['villa', 50, 8], ['farm', 46, 6], ['church', 50, 8], ['hut', 36, 5], ['kasbah', 46, 7], ['ktower', 40, 10], ['minka', 50, 6], ['shop', 50, 8], ['pagoda', 50, 12], ['chapel', 46, 7], ['gazebo', 44, 8], ['service', 54, 8]];
+const GLOWS = [['lamp', 60, 16], ['lantern', 36, 8], ['vending', 40, 7], ['cabin', 46, 6], ['cottage', 46, 6], ['sauna', 36, 5], ['villa', 50, 8], ['farm', 46, 6], ['church', 50, 8], ['hut', 36, 5], ['kasbah', 46, 7], ['ktower', 40, 10], ['minka', 50, 6], ['shop', 50, 8], ['pagoda', 50, 12], ['chapel', 46, 7], ['gazebo', 44, 8], ['service', 54, 8], ['turf', 44, 5], ['chalet', 48, 8], ['cafe', 50, 7], ['flarefan', 34, 11, 'red']];
 function modelGlow(m) {
   if (m.glow !== undefined) return m.glow;
   m.glow = null;
@@ -2904,7 +3236,7 @@ function renderFrame(G, dt) {
       const gs = glowSprite();
       for (let i = 0; i < nObj; i++) {
         const o = _item[i], g = modelGlow(models[om[o]]); if (!g) continue;
-        const r = g[1]; lx.globalAlpha = 0.8; lx.drawImage(gs, _dx[i] - r, _dy[i] - g[2] - r * 0.8, r * 2, r * 1.6);
+        const r = g[1]; lx.globalAlpha = g[3] ? 0.65 + 0.2 * Math.sin(G.time * 13 + o) : 0.8; lx.drawImage(g[3] ? redGlowSprite() : gs, _dx[i] - r, _dy[i] - g[2] - r * 0.8, r * 2, r * 1.6);
       }
       lx.globalAlpha = 1;
       // headlights lie on the ground
@@ -3369,7 +3701,7 @@ const UI = (() => {
   const flagBand = (id) => { const f = FLAGS[id]; let cols = f[0].slice(); if (f[2] != null && cols.length < 3) cols = cols.length === 1 ? [cols[0], f[2], cols[0]] : [cols[0], f[2], cols[1]]; return cols.map(c => '<i style="background:' + cssCol(c) + '"></i>').join(''); };
   const medalDot = (m) => '<span class="medal m' + (m || 0) + '"></span>';
   const SEV_COL = ['', '#ff5a5a', '#ff8a3c', '#ffd23f', '#b7e04a', '#5fd98a', '#8fe0e0'];
-  const TOD_NAME = { day: 'Day', sunset: 'Sunset', dusk: 'Dusk', night: 'Night' }, WX_NAME = { clear: 'Clear', rain: 'Rain', snow: 'Snowfall', fog: 'Fog', sand: 'Sandstorm' };
+  const TOD_NAME = { day: 'Day', sunset: 'Sunset', dusk: 'Dusk', night: 'Night', midnight: 'Midnight sun' }, WX_NAME = { clear: 'Clear', rain: 'Rain', snow: 'Snowfall', fog: 'Fog', sand: 'Sandstorm' };
   const kmOf = (len) => (len / 7.5 / 1000);
 
   // ----- stage mini maps -----
@@ -3426,10 +3758,10 @@ const UI = (() => {
     title() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Rally</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RACERS</span></div>' +
-        '<p>Seven countries, twenty-one stages, six cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
+        '<p>Nine countries, twenty-seven stages, seven cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
-        '<div class="tstat"><span><b>' + drove + '</b>/21 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div>' + (IOS && !STANDALONE ? '<div class="tip">For full screen: tap Share, then Add to Home Screen</div>' : '') + '</div></section>';
+        '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div>' + (IOS && !STANDALONE ? '<div class="tip">For full screen: tap Share, then Add to Home Screen</div>' : '') + '</div></section>';
     },
     rallies() {
       const sb = seasonBoard();
@@ -3439,7 +3771,7 @@ const UI = (() => {
         h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + SURFS[SURF[c.surf]].name + '</span></div>' +
           '<div class="rt">' + (open ? '<div class="dots">' + c.stages.map(s => '<i class="m' + (b[s.id] ? (b[s.id].medal || 0) : '') + '"></i>').join('') + '</div><div class="pos">' + (pos ? 'P' + pos : c.stages.filter(s => b[s.id]).length + '/3') + '</div>' : '<div class="pos">Top ' + UNLOCK_POS + ' in ' + COUNTRIES[ci - 1].name + '</div>') + '</div></div></button>';
       });
-      h += '</div><div class="panel side"><h3>Season standings' + (sb.rallies ? ' after ' + sb.rallies + ' of 7 rallies' : '') + '</h3>' +
+      h += '</div><div class="panel side"><h3>Season standings' + (sb.rallies ? ' after ' + sb.rallies + ' of ' + COUNTRIES.length + ' rallies' : '') + '</h3>' +
         (sb.rallies ? boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') : '<p class="note">Finish all three stages of a rally to score points. A top-' + UNLOCK_POS + ' result opens the next country.</p>') + '</div></div></div></section>';
       return h;
     },
@@ -3455,7 +3787,7 @@ const UI = (() => {
           '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Drive</button></div>';
       });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="garage" data-v="rally"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Change car or paint</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
-        '<div class="panel side"><h3>Classification' + (rb ? (rb.complete ? '' : ' after ' + rb.done + ' of 3 stages') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Seven rivals are waiting. Drive a stage to get on the board.</p>') +
+        '<div class="panel side"><h3>Classification' + (rb ? (rb.complete ? '' : ' after ' + rb.done + ' of 3 stages') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">' + ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][RIVALS.length] + ' rivals are waiting. Drive a stage to get on the board.</p>') +
         (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ' is open. ' : '') + 'Drive any stage again to improve your total.' : 'You need a top-' + UNLOCK_POS + ' finish to open ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'the finale') + '. Improve any stage time.') + '</p>' : '') + '</div></div></div></div></div></section>';
       return h;
     },
