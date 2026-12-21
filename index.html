@@ -1930,7 +1930,7 @@ def('shrine', { N: 32, col: 2 }, () => { const v = new Vox(8, 8, 11); v.box(1, 1
 // ===== Mexico =====
 def('nopal', { N: 16, col: 2 }, () => { const v = new Vox(14, 14, 12), rnd = mulberry32(680); const pad = (x, y, z, a) => v.ell(x, y, z, 2.4 * Math.abs(Math.cos(a)) + 0.8, 2.4 * Math.abs(Math.sin(a)) + 0.8, 2.6, (xx, yy, zz) => hashf(xx, yy, zz) < 0.08 ? 0xe8d070 : 0x5a9a4a); pad(7, 7, 2, 0); for (let k = 0; k < 5; k++) { const a = rnd() * TAU; pad(7 + Math.cos(a) * 3, 7 + Math.sin(a) * 3, 6 + rnd() * 3, a); } v.set(7, 7, 11, 0xd9372e); return v; });
 const MX_COLS = [[0xf2a8b8, 0x2c6bb3], [0xf2c230, 0xd9372e], [0x3a9ad8, 0xf2efe6], [0xf08a2c, 0x2bb673], [0x8ad86a, 0xd94a6a]];
-MX_COLS.forEach((c, i) => def('house_mx' + i, { N: 96, col: [9, 7], night: true }, (n) => vHouse({ w: 15 + (i % 2) * 3, d: 12, wallH: 8, roof: 'flat', cren: i % 2, wall: c[0], roofC: shadeCol(c[0], 0.9), door: c[1], shutter: c[1], seed: 682 + i }, n)));
+MX_COLS.forEach((c, i) => def('house_mx' + i, { N: 96, col: [9, 7], night: true }, (n) => vHouse({ w: 15 + (i % 2) * 3, d: 12, wallH: 8, roof: 'flat', cren: i % 2, wall: c[0], roofC: [0xe8dcc4, 0xc8603a, 0xd8ccb4][i % 3], door: c[1], shutter: c[1], seed: 682 + i }, n).paint((x, y, z, c2, top, side) => side && !top && (z === 0 || z === 7) && c2 === c[0] ? 0xf2efe6 : null)));
 def('church_mx', { N: 96, col: [9, 14], night: true }, (n) => {
   const v = new Vox(20, 30, 32), Y = 0xf2c230, T = 0xe8dcc4;
   v.box(3, 4, 0, 17, 28, 12, Y); v.box(4, 5, 12, 16, 27, 13, 0xd8a830);
@@ -2357,7 +2357,7 @@ const STAGE_SCRIPTS = {
  "us3": "l74,42 r17,318 s158 j r32,100 s22 l43,65 r44,98 s24 r40,67 l52,285 r46,314 s108 l31,124 s120 r57,326 s139 l28,262 l42,65 s68 r35,280 l73,77 s37 l41,202 r67,69 r56,73 s154 s40 v220 s220 j r21,299 s126 l35,139 s152 r87,65 l50,53 l64,127 s44 c r77,110 s162 j l81,72 s22 l35,71 s163 l65,111 r76,83 s77 l41,54 s26 r57,77 l60,241 s21 r64,44 s119 r97,93 l17,224 l101,104 s48 l84,67 r16,304 r75,102 s58 l95,40 s130 s40 x140 r106,92 r92,83 l74,74 r57,64 s169 j l104,109 s16 r46,247 r81,134 s16 l89,45 s116 c l57,56 s81 r109,71 s143 mbutte,r,130 l90,53 s46 r31,41 s65 r35,242 r51,196 l99,59 r42,267 l43,47 s126 r64,51 r93,136 s73 r20,214 s36 l54,139 l91,83 l33,303 r55,72 s125 r72,97 l50,40 r103,80 l51,53 s39 l62,122 s24 r38,71 s48 l68,54 r48,59 s135 l33,128 s98 r52,168 s47 l71,48",
  "np1": "s90 r58,119 s135 l96,134 s30 r100,89 l78,53 r84,82 l33,41 s88 r26,156 l69,113 r51,54 l29,139 s90 r76,43 s52 l73,138 r47,84 l49,326 s169 s60 b s70 r60,290 s27 r75,49 s61 l60,118 s170 r82,112 s62 c l45,47 s106 l49,90 s54 l67,123 s20 r26,264 s106 s40 v220 s220 r25,166 r45,133 s111 l39,292 l71,114 s115 r101,137 l108,137 s143 r82,70 l45,200 l73,59 l75,140 s46 mstupa,l,40 r74,72 l48,235 s148 c l68,139 s37 l34,220 s77 s40 x110 r31,53 r54,88 r35,301 r70,89 l32,212 s143 l35,89 r68,140 s116 r43,114 l86,47 r77,63 s49 r19,178 l46,48 l28,138 s41 l46,63 s88 r30,114 s17 r48,91 s147 l34,59 r43,68 s164 l89,63 s51 r54,162 s102 r32,209 l22,264 s23 l57,67 l91,43",
  "np2": "r88,87 l22,307 s30 l71,55 s43 r48,60 l57,115 r92,86 r17,239 s104 r59,80 s75 l53,58 s61 l59,116 s92 l22,270 l27,259 s24 r87,108 s81 r87,56 s57 l39,315 s64 l61,45 s56 l88,46 s70 l67,48 s65 r84,39 s43 r38,292 s72 l56,90 s49 r55,55 l73,63 s95 c r44,97 l78,47 l62,45 r95,86 r52,120 l39,221 r48,95 s27 l95,57 r89,91 s44 s40 x110 l69,47 s54 r42,52 s110 l83,38 r76,85 s106 r77,58 s62 l37,61 r89,79 s124 l175,40 s84 r166,40 s94 l104,85 s24 r44,60 l67,122 r49,65 r92,60 s106 r23,235 s71 l84,72 s38 l41,77 r31,301 s97 c l65,50 l85,73 s98 r174,43 s122 l168,43 s139 r124,78 l18,313 r38,42 s76 s40 v200 s200 l30,272 s32 r90,47 l32,310 s43 mstupa,r,44 l44,55 s54 r89,50 l55,68 s39 l15,306 r83,72 s76 l167,42 s110 r175,42 s134 l133,58 r83,57 r60,52 l64,63 s92 l43,40 s105 r93,104",
- "np3": "r37,62 r67,41 s75 l51,109 l77,70 r36,61 l61,121 s56 l23,224 r60,58 s46 r40,243 s78 l69,82 r32,123 s87 r81,47 s28 l87,93 r47,49 s108 l93,77 s32 r68,114 s61 r28,224 s41 l51,113 s51 r61,64 l47,110 s54 r86,42 s60 l41,46 s27 r39,101 r81,53 s108 l66,56 r87,61 s92 l175,40 s133 s110 g s196 r168,40 s129 c l150,71 s72 l37,59 r94,96 l85,61 l54,91 s106 r82,89 s45 r35,58 s50 l50,53 r70,45 l85,57 s106 r174,41 s114 tsnow l167,41 s132 r40,67 l27,227 l36,59 r36,53 l34,83 r15,256 r79,73 s66 l82,48 r28,194 r52,122 r81,74 s124 l177,43 s95 s40 x140 r172,43 s80 mpeak,l,170 l169,43 s113 r54,56 r76,103 l74,53 r52,40 l55,110 s43 c r36,242 l89,45 r40,309 s53 r82,52 s75 l30,71 s100 r62,50 l62,39 l60,60 l87,80 s115 r174,42 s86 l167,42 s83 tgravel r177,42 s123 l70,75 s92 r34,309 r63,119 l98,72 r95,96 r51,59 l42,120 s54 l64,92 l69,104 r75,103 l42,48 r38,48 s28 l34,112 s55 r83,61 s92 l38,192 s68 r64,59 l61,47 s25 l48,49",
+ "np3": "r37,62 r67,41 s75 l51,109 l77,70 r36,61 l61,121 s56 l23,224 r60,58 s46 r40,243 s78 l69,82 r32,123 s87 r81,47 s28 l87,93 r47,49 s108 l93,77 s32 r68,114 s61 r28,224 s41 l51,113 s51 r61,64 l47,110 s54 r86,42 s60 l41,46 s27 r39,101 r81,53 s108 l66,56 r87,61 s92 l175,40 s133 s110 g s196 r168,40 s129 c l150,71 s72 l37,59 r94,96 l85,61 l54,91 s106 r82,89 s45 r35,58 s50 l50,53 r70,45 l85,57 s106 r174,41 s114 tgravel l167,41 s132 r40,67 l27,227 l36,59 r36,53 l34,83 r15,256 r79,73 s66 l82,48 r28,194 r52,122 r81,74 s124 l177,43 s95 s40 x140 r172,43 s80 mpeak,l,170 l169,43 s113 r54,56 r76,103 l74,53 r52,40 l55,110 s43 c r36,242 l89,45 r40,309 s53 r82,52 s75 l30,71 s100 r62,50 l62,39 l60,60 l87,80 s115 r174,42 s86 l167,42 s83 tgravel r177,42 s123 l70,75 s92 r34,309 r63,119 l98,72 r95,96 r51,59 l42,120 s54 l64,92 l69,104 r75,103 l42,48 r38,48 s28 l34,112 s55 r83,61 s92 l38,192 s68 r64,59 l61,47 s25 l48,49",
  "eg1": "l77,108 r24,298 r16,252 r88,62 s130 l43,87 l79,133 r100,92 l26,81 l36,65 s20 r40,225 s16 l51,137 r66,115 l101,121 s67 r47,169 s119 r91,67 s66 l96,78 r35,67 s147 s40 v220 s220 c l75,140 l45,192 r92,135 l73,127 r21,273 l53,243 r30,101 r31,229 r58,86 s53 l20,227 s167 r84,124 l95,99 s132 s40 x110 r47,49 r19,242 l52,65 s156 r93,119 s150 l78,63 l48,52 r66,90 s65 l50,120 s166 l69,55 r81,109 l36,255 r76,48 s152 c s40 v200 s200 r77,89 l85,83 r31,140 s120 l41,76 s122 r105,131 s37 l110,132 s126 r48,125 s85 s60 b s70 r36,259 s66 r36,64 l77,41 l46,150 s125 r64,75 s124 l34,65 s122 r38,100 l106,88 r63,123 l88,55",
  "eg2": "l51,262 r103,56 l60,242 s249 j l21,301 l38,149 s286 l63,93 r44,239 l72,249 l45,71 s210 j tsand w60 r35,86 s263 l24,227 l36,190 r50,179 r66,102 l71,113 l106,102 r55,119 r37,118 s79 c r61,78 l56,207 l21,159 s48 tdirt w54 r79,110 s184 j l62,277 s284 s40 x110 r47,75 r66,103 r48,57 l38,96 s73 l61,164 l74,309 s294 j tsand w60 r44,309 s273 c r57,99 r15,336 s163 j l59,64 r41,250 s172 r21,254 l52,140 s110 tdirt w54 l55,63 s66 r67,201 s115 mobelisk,l,24 l44,195 r64,59 r50,91 r42,298 r86,63 l53,112 l64,173 r21,288 l43,238 s286 j l78,105 r20,235",
  "eg3": "r60,117 s167 j l70,114 r77,118 s115 l73,55 s129 r37,58 l23,153 l82,136 s50 r45,100 l37,49 r60,196 l31,65 r31,84 r68,134 l83,140 s32 r67,128 l92,55 r46,95 s120 s40 v200 s200 r104,135 s138 l88,80 l16,330 r16,230 l36,61 r47,210 s35 l37,207 r66,92 s21 c l49,204 s149 j l17,320 r43,293 r17,311 l46,328 r63,54 s106 mpyramid,l,150 l39,180 l40,242 s46 r58,223 s117 l20,163 s100 l80,44 r36,46 s82 r34,248 r74,86 l61,63 l23,200 s165 s40 x140 l45,199 r53,127 r33,134 l85,74 r26,196 r55,200 l99,44 r97,54 l35,105 s154 c j r38,88 l26,292 s84 l79,43 r69,128 s21 r50,310 l24,202 s33 mpyramid,r,160 l27,177 s95 l33,121 r43,106 l54,219 r49,66 s28 l100,112 r42,127 s112 r95,132 l47,47 l46,54 s160 r70,112 s26 r22,278 l92,55 s118 r35,43 s167 j r69,120 r29,185 l27,128 r67,49 r69,48 s41 l73,108 l64,52",
@@ -2662,7 +2662,7 @@ const COUNTRIES = [
     theme: {
       ground: [0xb05a2c, 0xbe6834, 0xca763e, 0xd6864a], ground2: [0xb8a060, 0xc6ae6c, 0xd2bc7a, 0xdeca88], floor: [0x9a4e26, 0xa65a2e, 0xb26636, 0xbe723e],
       patch: 0.62, tuft: 'ripple', tuftC: [0xd8c47a, 0x9a4e26], hill: 0.5,
-      road: { dirt: { c: [0x9a4220, 0xaa4e28, 0xba5c30, 0xc86a3a] }, sand: { c: [0xc8783e, 0xd4884a, 0xde9856, 0xe8a864] } },
+      road: { dirt: { c: [0x84361a, 0x944222, 0xa44e2a, 0xb25c34] }, sand: { c: [0xc8783e, 0xd4884a, 0xde9856, 0xe8a864] } },
       water: [0x5a7a6a, 0x6a8e7a, 0x8aa892], shore: [0xc8a070, 0xb05a2c], lake: 0.8, lakeScale: 420,
       forest: { thr: 0.6, dens: 0.24, m: [['ghostgum0', 4], ['ghostgum1', 3], ['spinifex', 5], ['drybush', 2]] },
       open: { dens: 0.08, m: [['spinifex', 6], ['drybush', 3], ['ghostgum0', 1], ['termite', 2], ['redrock0', 1.5], ['redrock1', 1]] },
@@ -2822,7 +2822,7 @@ const COUNTRIES = [
     stages: [
       { id: 'np1', name: 'Pokhara', tod: 'day', weather: 'clear', blurb: 'Rice terraces and prayer flags, a lake below.' },
       { id: 'np2', name: 'Swayambhu', tod: 'sunset', weather: 'clear', blurb: 'Hairpin ladders up to the stupa.' },
-      { id: 'np3', name: 'Chomolungma', tod: 'day', weather: 'snow', blurb: 'Snow on the high pass, under the great peak.' },
+      { id: 'np3', name: 'Chomolungma', tod: 'day', weather: 'clear', blurb: 'The high pass, a gorge, and the great peak watching.' },
     ],
   },
   {
@@ -2830,7 +2830,7 @@ const COUNTRIES = [
     theme: {
       ground: [0xd8b47a, 0xe0c086, 0xe8cc94, 0xf0d8a2], ground2: [0x6a8a3a, 0x789842, 0x86a64c, 0x94b456], floor: [0xc8a46a, 0xd4b076, 0xdebc82, 0xe8c890],
       patch: 0.66, tuft: 'ripple', tuftC: [0xf4dcaa, 0xb8945a], hill: 0.6,
-      road: { dirt: { c: [0xa8885a, 0xb89666, 0xc6a474, 0xd4b282] }, sand: { c: [0xd8b47a, 0xe2c088, 0xeacc96, 0xf2d8a4] } },
+      road: { dirt: { c: [0x8a6a44, 0x9a784e, 0xa8865a, 0xb69466] }, sand: { c: [0xd8b47a, 0xe2c088, 0xeacc96, 0xf2d8a4] } },
       water: [0x2a6a8a, 0x3a7e9e, 0x5a9ab8], shore: [0x5a8a3a, 0xd8b47a], lake: 0.72, lakeScale: 480,
       forest: { thr: 0.56, dens: 0.34, m: [['datepalm', 6], ['palm0', 1], ['drybush', 2]] },
       open: { dens: 0.04, m: [['drybush', 4], ['dunegrass', 4], ['sandrock0', 2], ['sandrock1', 1], ['datepalm', 1], ['obelisk', 0.08]] },
@@ -2853,7 +2853,7 @@ const COUNTRIES = [
       patch: 0.55, tuft: 'grass', tuftC: [0xd0c88a, 0x6a6a44], hill: 1.0,
       road: { gravel: { c: [0x7a7468, 0x8a8476, 0x9a9484, 0xaaa494] } },
       water: [0x3a8aa8, 0x5aa6c0, 0x86c4d8], shore: [0x8a8a7e, 0xb0b0a4], lake: 0.62, lakeScale: 560,
-      forest: { thr: 0.5, dens: 0.48, m: [['lenga0', 4], ['lenga1', 3], ['snowspruce0', 0.5], ['boulder0', 1]] },
+      forest: { thr: 0.5, dens: 0.48, m: [['lenga0', 5], ['lenga1', 3], ['boulder0', 1]] },
       open: { dens: 0.05, m: [['drybush', 4], ['boulder0', 3], ['boulder1', 2], ['boulder2', 0.8], ['lenga1', 1], ['dunegrass', 2]] },
       side: { dens: 0.22, m: [['drybush', 3], ['boulder0', 2], ['snowpole', 1.5]] },
       village: { houses: [['estancia', 3], ['barn_red', 1.5], ['cabin_log', 1]], props: [['horse0', 1.5], ['horse3', 1], ['parked4', 1], ['woodpile', 1.5], ['logs', 1]], fence: 'fence' },
@@ -2909,7 +2909,7 @@ const TOD = {
 
 // ==== 23_pars.js ====
 // bot reference times, from tools/pars.js
-const PARS = {"pt1":71.43,"pt2":88.96,"pt3":85.65,"cn1":71,"cn2":81.78,"cn3":101.27,"us1":60.32,"us2":76.68,"us3":90.18,"np1":74.77,"np2":88.8,"np3":107.61,"eg1":74.67,"eg2":69.66,"eg3":86.34,"ar1":72.95,"ar2":91.74,"ar3":95.35,"aq1":70.87,"aq2":96.98,"aq3":108.76,"nl1":40.43,"nl2":61.91,"nl3":76.27,"ca1":64.04,"ca2":77.09,"ca3":95.96,"gr1":69.51,"gr2":85.72,"gr3":91.63,"au1":56.81,"au2":77.05,"au3":88.61,"mn1":61.25,"mn2":75.84,"mn3":85.83,"in1":78.42,"in2":83.17,"in3":88.6,"mx1":66.68,"mx2":77.11,"mx3":97.32,"id1":74.84,"id2":72.73,"id3":90.52,"cl1":49.86,"cl2":75.05,"cl3":94.66,"is1":46.38,"is2":75.49,"is3":86.18,"fr1":59.65,"fr2":68.29,"fr3":93.55,"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
+const PARS = {"pt1":71.43,"pt2":88.96,"pt3":85.65,"cn1":71,"cn2":81.78,"cn3":101.27,"us1":60.32,"us2":76.68,"us3":90.18,"np1":74.77,"np2":88.8,"np3":101.46,"eg1":74.67,"eg2":69.66,"eg3":86.34,"ar1":72.95,"ar2":91.74,"ar3":95.35,"aq1":70.87,"aq2":96.98,"aq3":108.76,"nl1":40.43,"nl2":61.91,"nl3":76.27,"ca1":64.04,"ca2":77.09,"ca3":95.96,"gr1":69.51,"gr2":85.72,"gr3":91.63,"au1":56.81,"au2":77.05,"au3":88.61,"mn1":61.25,"mn2":75.84,"mn3":85.83,"in1":78.42,"in2":83.17,"in3":88.6,"mx1":66.68,"mx2":77.11,"mx3":97.32,"id1":74.84,"id2":72.73,"id3":90.52,"cl1":49.86,"cl2":75.05,"cl3":94.66,"is1":46.38,"is2":75.49,"is3":86.18,"fr1":59.65,"fr2":68.29,"fr3":93.55,"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
 
 // ==== 30_world.js ====
 // ---------- world: ground texture, water, scenery ----------
@@ -3080,9 +3080,10 @@ function renderChunk(W, cx, cy) {
           if (v < 5.6) col = (hp & 15) < 3 ? 0x5aa046 : (hp & 15) < 6 ? 0x2a6428 : 0x3a7e32;
           else col = 0x8a5434;
         } else if (th.field === 'agave') {
-          const ux = ((wx % 13) + 13) % 13 - 6, uy = ((wy % 13) + 13) % 13 - 6, d = ux * ux + uy * uy;
-          if (d < 20 && ((ux === 0 || uy === 0 || ux === uy || ux === -uy) || d < 4)) col = (hp & 3) ? 0x6aa494 : 0x88bcae;
-          else col = (hp & 7) ? 0xb08a5a : 0x9a7a4e;
+          // rows of blue agave rosettes on red-brown soil, planted on a 9-step grid
+          const ux = ((wx % 9) + 9) % 9 - 4, uy = ((wy % 9) + 9) % 9 - 4, d = ux * ux + uy * uy;
+          if (d <= 2 || (d < 17 && (ux === 0 || uy === 0 || ux === uy || ux === -uy))) col = d <= 2 ? 0x9acabc : ((hp & 3) ? 0x5a9a8a : 0x78b0a2);
+          else col = (uy === 4 || uy === -4) ? 0x8a5a3a : ((hp & 7) ? 0xa8704a : 0x986444);
         }
       } else if (tuft === 'grass' || tuft === 'petal') {
         const hc = hash2(wx >> 3, wy >> 3, seed + 9);
@@ -4898,7 +4899,7 @@ const UI = (() => {
     const same = G.W && G.W.stage.id === id && G.W.bakedAll;
     const done = () => {
       $('loading').hidden = true; $('hud').hidden = false;
-      noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
+      noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0; $('h-surf').hidden = true;
       $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
       $('h-ss').textContent = 'SS' + (st.si + 1) + ' ' + st.name;
       // split ticks on the progress bar
@@ -4954,7 +4955,7 @@ const UI = (() => {
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
     // surface call-outs
-    if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
+    if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && (car.surf < 9 || car.surf === 11)) { const cc = run.W.country; $('h-surf').textContent = (cc && cc.surfName && car.surf === SURF[cc.surf]) ? cc.surfName : SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }
     // pace notes
     if (set().notes && run.state !== 'done') {
