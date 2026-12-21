@@ -4967,6 +4967,34 @@ const MP = (() => {
   return API;
 })();
 
+const Haptic = (() => {
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  const canVib = typeof nav.vibrate === 'function';
+  const ios = /iPhone|iPad|iPod/.test(nav.userAgent || '') || (/Macintosh/.test(nav.userAgent || '') && nav.maxTouchPoints > 1);
+  let lbl = null, lastTick = 0, lastRumble = 0;
+  function tick() {
+    const t = performance.now(); if (t - lastTick < 45) return; lastTick = t;
+    if (!lbl) {
+      lbl = document.createElement('label'); lbl.setAttribute('aria-hidden', 'true');
+      lbl.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; lbl.appendChild(i);
+      document.body.appendChild(lbl);
+    }
+    try { lbl.click(); } catch (e) { /* no haptics here */ }
+  }
+  return {
+    // pattern: milliseconds, or [buzz, gap, buzz, ...]
+    play(p, rumble) {
+      const t = performance.now();
+      if (rumble) { if (t - lastRumble < (ios ? 240 : 140)) return; lastRumble = t; }
+      if (canVib) { try { nav.vibrate(p); } catch (e) { /* blocked */ } return; }
+      if (!ios) return;
+      const a = Array.isArray(p) ? p : [p];
+      let at = 0;
+      for (let k = 0; k < a.length; k += 2) { const d = at; if (d === 0) tick(); else setTimeout(tick, d); if (a[k] >= 70) setTimeout(tick, d + 55); at += a[k] + (a[k + 1] || 0); }
+    },
+  };
+})();
 // ---------- menus, HUD, input ----------
 const UI = (() => {
   const $ = (id) => document.getElementById(id);
@@ -4974,6 +5002,7 @@ const UI = (() => {
   let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', ang = 0;
   let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false;
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
+  let hapGear = 0, hapHb = false;
   const set = () => Save.d.set;
   const fmtCr = (n) => Math.round(n).toLocaleString('en-GB');
   const ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
@@ -5018,6 +5047,7 @@ const UI = (() => {
 
   // ----- screens -----
   function show(name, arg) {
+    const same = name === screen, keep = same && $('ui').querySelector('.scroll') ? $('ui').querySelector('.scroll').scrollTop : 0;
     screen = name;
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
@@ -5026,8 +5056,9 @@ const UI = (() => {
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
+    if (keep) { const sc = ui.querySelector('.scroll'); if (sc) sc.scrollTop = keep; }
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
-    if (first && !touchMode) first.focus({ preventScroll: true });
+    if (first && !touchMode && !same) first.focus({ preventScroll: true });
     Audio2.music(name !== 'pause');
   }
   const bar = (title, back, extra) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="Back">' + ICON_BACK + '</button><h2>' + title + '</h2>' + (extra || '<div class="credits num">' + fmtCr(Save.d.credits) + '<small>CR</small></div>') + '</div>';
@@ -5390,10 +5421,14 @@ const UI = (() => {
     const kmh = car.speed / 7.5 * 3.6;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
+    if (car.gear !== hapGear) { if (run.state === 'run' && hapGear && car.gear > hapGear) U.haptic(10); hapGear = car.gear; }
+    if (run.state === 'run' && car.on && car.speed > 60 && (car.surf === 9 || car.surf === 7 || car.surf === 10)) U.haptic(car.surf === 7 ? 8 : 14, true);
+    if (tb.hb && !hapHb && run.state === 'run') U.haptic(15); hapHb = !!tb.hb;
     $('h-prog').firstElementChild.style.width = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI) * 100, 0, 100) + '%';
     if (countT > 0) { countT -= dt; if (countT <= 0) $('h-count').hidden = true; }
     if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').hidden = true; }
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
+    if (wrong && $('h-wrong').hidden) U.haptic([30, 80, 30, 80, 30]);
     $('h-wrong').hidden = !wrong;
     // surface call-outs
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && (car.surf < 9 || car.surf === 11)) { const cc = run.W.country; $('h-surf').textContent = (cc && cc.surfName && car.surf === SURF[cc.surf]) ? cc.surfName : SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
@@ -5429,7 +5464,7 @@ const UI = (() => {
       if (MP.on) MP.mapDots(c, inf);
     }
     // results after a breath
-    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { if (results.mp) show('mpres'); else { show('results', results); if (results.medal) Audio2.medal(results.medal); } }
+    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { if (results.mp) show('mpres'); else { show('results', results); if (results.medal) { Audio2.medal(results.medal); U.haptic([40, 60, 40, 60, 40 + 50 * results.medal]); } } }
   };
   U.count = (n) => { const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'GO' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.9 : 1.2; };
   U.split = (run, i) => {
@@ -5441,7 +5476,7 @@ const UI = (() => {
   U.finish = (run) => { if (G.attract) return; if (MP.racing()) { MP.finished(run); results = { mp: true }; $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call(['done_ok']); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
-  U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
+  U.haptic = (p, rumble) => { if (set().vib && touchMode && !G.attract) Haptic.play(p, rumble); };
   U.loading = (p, t) => { $('l-bar').style.width = Math.round(p * 100) + '%'; $('l-text').textContent = t; };
   U.resize = () => { };
 
@@ -5502,7 +5537,7 @@ const UI = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); } else Audio2.suspend(false); });
     $('ui').addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
     $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
-    $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); } });
+    $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); U.haptic(50); } });
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
     window.addEventListener('touchstart', setTouch, { passive: true });
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) touchMode = true;
@@ -5609,26 +5644,26 @@ const G = { state: 'boot', W: null, run: null, ghost: null, ghostRec: null, time
 const hasUI = typeof UI !== 'undefined';
 
 const FX = {
-  land(car, v) { cam.shake = Math.min(1, cam.shake + v / 260); const col = dustCol(G.W, car.surf); for (let k = 0; k < 10; k++) { const a = Math.random() * TAU; spawnP(0, car.x + Math.cos(a) * 8, car.y + Math.sin(a) * 8, 1, Math.cos(a) * 50 + car.vx * 0.2, Math.sin(a) * 50 + car.vy * 0.2, 6, 0.6, 3, 8, col); } Audio2.thud(Math.min(1, v / 160)); if (G.run.car === car && hasUI) UI.haptic(20); },
-  jump(car) { Audio2.whoosh(); },
-  splash(car, big) { for (let k = 0; k < 26; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 90; spawnP(1, car.x, car.y, 2, Math.cos(a) * s, Math.sin(a) * s, 80 + Math.random() * 120, 0.7, Math.random() < 0.4 ? 2 : 1, 0, Math.random() < 0.5 ? '#eaf4fa' : cssCol(G.W.theme.water[2])); } Audio2.splash(); },
+  land(car, v) { if (hasUI) { const s = Math.min(1, v / 300); if (s > 0.12) UI.haptic(Math.round(18 + 70 * s)); } cam.shake = Math.min(1, cam.shake + v / 260); const col = dustCol(G.W, car.surf); for (let k = 0; k < 10; k++) { const a = Math.random() * TAU; spawnP(0, car.x + Math.cos(a) * 8, car.y + Math.sin(a) * 8, 1, Math.cos(a) * 50 + car.vx * 0.2, Math.sin(a) * 50 + car.vy * 0.2, 6, 0.6, 3, 8, col); } Audio2.thud(Math.min(1, v / 160)); if (G.run.car === car && hasUI) UI.haptic(20); },
+  jump(car) { Audio2.whoosh(); if (hasUI) UI.haptic(12); },
+  splash(car, big) { if (hasUI) UI.haptic(big ? [50, 40, 70] : [25, 30, 25]); for (let k = 0; k < 26; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 90; spawnP(1, car.x, car.y, 2, Math.cos(a) * s, Math.sin(a) * s, 80 + Math.random() * 120, 0.7, Math.random() < 0.4 ? 2 : 1, 0, Math.random() < 0.5 ? '#eaf4fa' : cssCol(G.W.theme.water[2])); } Audio2.splash(); },
   knock(run, o, car) {
     const W = run.W, m = W.models[W.om[o]];
     bakeModel(m, m.Nang);
     const a = Math.random() * TAU;
     debris.push({ m, x: W.ox[o], y: W.oy[o], z: 1, vx: car.vx * 0.9 + Math.cos(a) * 40, vy: car.vy * 0.9 + Math.sin(a) * 40, vz: 90 + Math.random() * 80, rot: W.orot[o], w: (Math.random() - 0.5) * 14, life: 2.2 });
     if (debris.length > 24) debris.shift();
-    Audio2.knock(); cam.shake = Math.min(1, cam.shake + 0.15);
+    Audio2.knock(); cam.shake = Math.min(1, cam.shake + 0.15); if (hasUI) UI.haptic(20);
   },
   crash(car, imp, x, y, mi) {
     cam.shake = Math.min(1, cam.shake + imp / 200);
     const m = mi >= 0 ? G.W.models[mi] : null, leafy = m && /pine|spruce|birch|oak|sitka|cedar|sakura|maple|olive|cypress|acacia|palm|bush|hedge|poplar|bamboo/.test(m.name);
     for (let k = 0; k < 8; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 70; spawnP(1, x, y, 4 + Math.random() * 8, Math.cos(a) * s, Math.sin(a) * s, 60 + Math.random() * 60, 0.7, 1, 0, leafy ? (m.name.startsWith('sakura') ? '#f5b5cc' : m.name.startsWith('snow') ? '#ffffff' : '#4f8a45') : (k % 2 ? '#f6c62c' : '#d8d8d8')); }
-    Audio2.crash(Math.min(1, imp / 180)); if (hasUI) UI.haptic(40);
+    Audio2.crash(Math.min(1, imp / 180)); if (hasUI) UI.haptic(Math.round(30 + 70 * Math.min(1, imp / 180)));
   },
-  beep(n) { if (G.attract) return; Audio2.beep(n); if (hasUI) UI.count(n); },
-  split(run, i) { if (G.attract) return; Audio2.chime(); if (hasUI) UI.split(run, i); },
-  finish(run) { if (G.attract) return; Audio2.finish(); if (hasUI) UI.finish(run); },
+  beep(n) { if (G.attract) return; Audio2.beep(n); if (hasUI) { UI.count(n); UI.haptic(n === 0 ? 90 : 25); } },
+  split(run, i) { if (G.attract) return; Audio2.chime(); if (hasUI) { UI.split(run, i); UI.haptic([20, 60, 20]); } },
+  finish(run) { if (G.attract) return; Audio2.finish(); if (hasUI) { UI.haptic([60, 70, 140]); UI.finish(run); } },
   msg(t) { if (hasUI && !G.attract) UI.toast(t); },
 };
 
