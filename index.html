@@ -304,6 +304,16 @@ html.touch #h-mp{top:calc(var(--st) + 120px)}@media (max-width:420px){html:not(.
 #h-mpwait{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-family:var(--disp);font-weight:800;font-size:28px;text-transform:uppercase;color:var(--paper);background:rgba(13,15,21,.7);padding:10px 18px;border-radius:4px;white-space:nowrap}
 @media (max-height:480px) and (orientation:landscape){.logo .dust i:nth-child(1){width:min(16vw,150px)}.logo .plate{font-size:clamp(20px,6.5vh,30px);padding:4px 14px 5px}.logo .dust{max-width:100%}
 .tmenu{gap:8px}.tmenu .btn.mpb{min-height:44px;font-size:20px;flex-direction:row;gap:10px}.tmenu .btn.mpb small{display:none}.tmenu .btn.sm{min-height:40px}}
+.tmenu .row.mprow .btn.mpb{font-size:20px;padding-left:6px;padding-right:6px}
+#lb-st{font:600 17px var(--body);padding:10px 34px 10px 12px;margin-bottom:10px;border-radius:4px;border:2px solid var(--line);color:var(--paper);width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;background:rgba(13,15,21,.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23f3f0e6' stroke-width='3'/%3E%3C/svg%3E") no-repeat right 10px center/18px}
+#lb-st:focus{outline:none;border-color:var(--hot)}
+#lb-sinfo{display:flex;flex-direction:column;gap:4px}#lb-sinfo span{color:var(--mute);font-size:14px}
+#lb-board td:nth-child(2){white-space:normal;line-height:1.2}
+.lbcar{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}.board tr.you .lbcar{color:rgba(22,17,12,.7)}
+.acts .btn small#lb-rank{display:block}
+@media (max-width:480px){html:not(.rot) .tmenu .row.mprow .btn.mpb{font-size:17px}}
+.tmenu .row.mprow .btn{min-width:0}
+@media (max-width:370px){html:not(.rot) .tmenu .row.mprow .btn.mpb{font-size:15px;letter-spacing:0}}
 </style>
 <div id="stage">
   <canvas id="game"></canvas>
@@ -5965,6 +5975,134 @@ const Haptic = (() => {
     },
   };
 })();
+
+// ==== 91_leaderboard.js ====
+// World times: every player's best time and car on every stage, shared without any server of our own.
+// Each game keeps one "retained" message on the public MQTT relays (the same ones multiplayer uses) under its own
+// player id, holding all its best times. Reading the board means subscribing to every player's message.
+// The relays can forget retained messages, so the board heals itself: each game republishes its own record when it
+// starts, and fills any gap it notices from its local copy of the others.
+const LB = (() => {
+  const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const BASE = 'rallyracers/lb1/p/', CACHE = 'rallyracers.lb1';
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const relays = () => { try { const q = new URLSearchParams(location.search).get('relays') || localStorage.getItem('rallyracers.relays'); if (q) return q.split(','); } catch (e) { /* default */ } return RELAYS; };
+  const recs = new Map(); // player id -> record
+  const live = new Set(); // ids heard from a relay this session
+  let links = [], on = false, keep = false, closeT = 0, healT = 0, pubT = 0, changed = null, cacheT = 0;
+  function pid() {
+    if (!Save.d.pid || !/^[a-z0-9]{12}$/.test(Save.d.pid)) { let s = ''; while (s.length < 12) s += Math.random().toString(36).slice(2); Save.d.pid = s.slice(0, 12); Save.store(); }
+    return Save.d.pid;
+  }
+  const name = () => (Save.d.mpName || '').trim().slice(0, 14);
+  // ---------- local copy ----------
+  try { const c = JSON.parse(localStorage.getItem(CACHE) || '{}'); for (const k in c) if (valid(c[k])) recs.set(k, c[k]); } catch (e) { /* none yet */ }
+  function saveCache() { clearTimeout(cacheT); cacheT = setTimeout(() => { try { const o = {}; for (const [k, v] of recs) o[k] = v; localStorage.setItem(CACHE, JSON.stringify(o)); } catch (e) { /* full or blocked */ } }, 800); }
+  function valid(r) { return r && r.v === 1 && typeof r.id === 'string' && /^[a-z0-9]{12}$/.test(r.id) && r.b && typeof r.b === 'object' && +r.t > 0; }
+  function clean(r) {
+    const b = {};
+    for (const k in r.b) { const e = r.b[k]; if (!STAGE_BY_ID[k] || !Array.isArray(e)) continue; const t = +e[0]; if (!(t > 5 && t < 3600)) continue; if (PARS[k] && t < PARS[k] * 0.72) continue; b[k] = [Math.round(t * 1000) / 1000, CAR_BY_ID[e[1]] ? e[1] : 'pikku']; }
+    return { v: 1, id: r.id, n: String(r.n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14), t: +r.t, b };
+  }
+  function accept(r) {
+    if (!valid(r)) return;
+    r = clean(r); live.add(r.id);
+    const old = recs.get(r.id);
+    if (r.id === pid()) return; // my own record always comes from my own save
+    if (!old || r.t >= old.t) { recs.set(r.id, r); saveCache(); if (changed) changed(); }
+  }
+  function mine() {
+    const b = {};
+    for (const k in Save.d.best) { const x = Save.d.best[k]; if (x && x.t > 0 && STAGE_BY_ID[k]) b[k] = [Math.round(x.t * 1000) / 1000, x.car || Save.d.car || 'pikku']; }
+    return { v: 1, id: pid(), n: name(), t: Date.now(), b };
+  }
+  // ---------- a small MQTT client: subscribe to every player, publish my own retained record ----------
+  const vlen = (n) => { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; };
+  const pkt = (type, body) => { const h = [type].concat(vlen(body.length)), out = new Uint8Array(h.length + body.length); out.set(h); out.set(body, h.length); return out; };
+  const str = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); };
+  class Link {
+    constructor(url) { this.url = url; this.open = false; this.dead = false; this.fails = 0; this.connect(); }
+    connect() {
+      if (this.dead) return;
+      let ws; try { ws = new WebSocket(this.url, ['mqtt']); } catch (e) { return this.retry(); }
+      ws.binaryType = 'arraybuffer'; this.ws = ws; this.buf = new Uint8Array(0);
+      ws.onopen = () => { try { ws.send(pkt(0x10, new Uint8Array(str('MQTT').concat([4, 2, 0, 30], str('rrlb' + pid() + Math.random().toString(36).slice(2, 6)))))); } catch (e) { /* closing */ } };
+      ws.onmessage = (e) => { if (this.ws === ws) this.data(new Uint8Array(e.data)); };
+      ws.onclose = ws.onerror = () => { if (this.ws !== ws) return; this.ws = null; clearInterval(this.ping); const was = this.open; this.open = false; this.fails++; if (was && changed) changed(); this.retry(); };
+    }
+    retry() { if (this.dead) return; clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), Math.min(20000, 2000 * this.fails)); }
+    data(b) {
+      const nb = new Uint8Array(this.buf.length + b.length); nb.set(this.buf); nb.set(b, this.buf.length); this.buf = nb;
+      for (;;) {
+        const B = this.buf; if (B.length < 2) return;
+        let len = 0, mul = 1, i = 1;
+        for (;;) { if (i >= B.length) return; const c = B[i++]; len += (c & 127) * mul; mul *= 128; if (!(c & 128)) break; if (i > 4) { this.buf = new Uint8Array(0); return; } }
+        if (B.length < i + len) return;
+        this.handle(B[0], B.subarray(i, i + len)); this.buf = B.slice(i + len);
+      }
+    }
+    handle(h, body) {
+      const t = h >> 4;
+      if (t === 2) {
+        if (body[1] !== 0) { try { this.ws.close(); } catch (e) { /* gone */ } return; }
+        this.open = true; this.fails = 0;
+        this.ws.send(pkt(0x82, new Uint8Array([0, 1].concat(str(BASE + '+'), [0]))));
+        clearInterval(this.ping); this.ping = setInterval(() => { try { if (this.ws) this.ws.send(new Uint8Array([0xc0, 0])); } catch (e) { /* reconnects */ } }, 20000);
+        if (Object.keys(Save.d.best || {}).length) this.publish(BASE + pid(), JSON.stringify(mine()));
+        clearTimeout(healT); healT = setTimeout(heal, 5000);
+        if (changed) changed();
+      } else if (t === 3) {
+        const tl = (body[0] << 8) | body[1], qos = (h >> 1) & 3, p = 2 + tl + (qos ? 2 : 0);
+        if (p >= body.length) return; // an empty retained message: someone cleared a record
+        try { accept(JSON.parse(dec.decode(body.subarray(p)))); } catch (e) { /* not a record */ }
+      }
+    }
+    publish(topic, s) { if (!this.open || !this.ws) return; try { this.ws.send(pkt(0x31, new Uint8Array(str(topic).concat(Array.from(enc.encode(s)))))); } catch (e) { /* reconnects */ } }
+    close() { this.dead = true; clearInterval(this.ping); clearTimeout(this.rt); const ws = this.ws; this.ws = null; this.open = false; try { if (ws) { if (ws.readyState === 1) ws.send(new Uint8Array([0xe0, 0])); ws.close(); } } catch (e) { /* gone */ } }
+  }
+  // put back any record the relays have lost (only ones from the last six months)
+  function heal() {
+    const old = Date.now() - 183 * 864e5;
+    for (const [id, r] of recs) if (!live.has(id) && r.t > old && id !== pid()) for (const l of links) l.publish(BASE + id, JSON.stringify(r));
+  }
+  function connect() {
+    clearTimeout(closeT);
+    if (on) return; on = true; live.clear();
+    const list = relays(); links = list.slice(0, 2).map(u => new Link(u));
+    if (list[2]) setTimeout(() => { if (on && links.filter(l => l.open).length < 2 && links.length < 3) links.push(new Link(list[2])); }, 6000);
+  }
+  function close() { if (!on) return; on = false; for (const l of links) l.close(); links = []; if (changed) changed(); }
+  function release(ms) { clearTimeout(closeT); if (!keep) closeT = setTimeout(close, ms || 15000); }
+  const API = {
+    pid, name,
+    online: () => links.filter(l => l.open).length,
+    connecting: () => on && !links.some(l => l.open),
+    set onChange(f) { changed = f; },
+    open() { keep = true; connect(); },
+    leaveScreen() { if (keep) { keep = false; release(4000); } },
+    publishSoon() {
+      if (!Object.keys(Save.d.best || {}).length) return;
+      clearTimeout(pubT);
+      pubT = setTimeout(() => { if (on) { const j = JSON.stringify(mine()); for (const l of links) l.publish(BASE + pid(), j); } else connect(); release(15000); }, 1200);
+    },
+    setName(n) { Save.d.mpName = String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); Save.store(); API.publishSoon(); if (changed) changed(); },
+    // the board for one stage: fastest first, one line per player
+    board(stage) {
+      const rows = [];
+      for (const [id, r] of recs) if (r.b[stage]) rows.push({ id, name: r.n || 'Driver', car: r.b[stage][1], t: r.b[stage][0] });
+      const me = Save.d.best[stage];
+      if (me && me.t > 0) rows.push({ id: pid(), name: name() || 'You', car: me.car || Save.d.car, t: me.t, me: true });
+      rows.sort((a, b) => a.t - b.t);
+      rows.forEach((r, i) => { r.pos = i + 1; });
+      return rows;
+    },
+    players: () => recs.size + (Object.keys(Save.d.best || {}).length ? 1 : 0),
+  };
+  // say hello once a session so the board always has this player's latest times
+  setTimeout(() => API.publishSoon(), 6000);
+  return API;
+})();
+
 // ---------- menus, HUD, input ----------
 const UI = (() => {
   const $ = (id) => document.getElementById(id);
@@ -6017,15 +6155,17 @@ const UI = (() => {
 
   // ----- screens -----
   function show(name, arg) {
+    if (screen === 'lb' && name !== 'lb') LB.leaveScreen();
     const same = name === screen, keep = same && $('ui').querySelector('.scroll') ? $('ui').querySelector('.scroll').scrollTop : 0;
     screen = name;
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
     if (name === '') { ui.innerHTML = ''; return; }
-    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'mpres' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
+    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'mpres' && !(name === 'lb' && lbFrom === 'results') && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
+    if (name === 'results') lbRefresh();
     if (keep) { const sc = ui.querySelector('.scroll'); if (sc) sc.scrollTop = keep; }
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode && !same) first.focus({ preventScroll: true });
@@ -6041,7 +6181,7 @@ const UI = (() => {
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Rally</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RACERS</span></div>' +
         '<p>' + numWord(COUNTRIES.length, 1) + ' countries, ' + numWord(COUNTRIES.length * 3) + ' stages, ' + numWord(CARS.length) + ' cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
-        '<button class="btn mpb" data-a="mp">Multiplayer<small>Race your friends</small></button><div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
+        '<div class="row mprow"><button class="btn mpb" data-a="mp">Multiplayer<small>Race your friends</small></button><button class="btn mpb" data-a="lb" data-v="">Leaderboards<small>Everyone\'s best times</small></button></div><div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div>' + (IOS && !STANDALONE ? '<div class="tip">For full screen: tap Share, then Add to Home Screen</div>' : '') + '</div></section>';
     },
     rallies() {
@@ -6130,7 +6270,7 @@ const UI = (() => {
       const nxt = nextAfter(st);
       return '<section class="screen">' + bar('Stage complete', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' of ' + (RIVALS.length + 1) + '</span></div></div>' + news +
         '<div class="res"><div class="panel side"><h3>Stage times</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Prize money</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · includes ' + G.run.penalty + 's of penalties' : '') + '</p>' +
-        '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Season finale</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Next stage<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Rally board</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Retry</button></div></div></div></div></div></section>';
+        '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Season finale</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Next stage<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Rally board</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Retry</button><button class="btn" data-a="lb" data-v="' + st.id + '">World times<small id="lb-rank">See everyone\'s times</small></button></div></div></div></div></div></section>';
     },
     champ() {
       const sb = seasonBoard(), win = sb.pos === 1;
@@ -6243,7 +6383,45 @@ const UI = (() => {
   MP.onChange = () => mpRefresh();
   MP.onBegin = (stId) => { startStage(stId, { car: MP.car(), paint: MP.paint(), loaded: () => MP.loaded() }); };
   U.mpHud = mpHud;
+
+  // ----- world times -----
+  let lbFrom = 'title', lbStage = null;
+  SCREENS.lb = (stageId) => {
+    if (stageId && STAGE_BY_ID[stageId]) lbStage = stageId;
+    if (!lbStage) lbStage = (lastStage && lastStage.id) || (Object.keys(Save.d.best)[0]) || STAGES[0].id;
+    const sel = '<select id="lb-st" aria-label="Stage">' + COUNTRIES.map(co => '<optgroup label="' + esc(co.name + ' · ' + co.rally) + '">' + co.stages.map(s => '<option value="' + s.id + '"' + (s.id === lbStage ? ' selected' : '') + '>' + esc('SS' + (s.si + 1) + ' ' + s.name + ' · ' + co.name) + (Save.d.best[s.id] ? '  ✓' : '') + '</option>').join('') + '</optgroup>').join('') + '</select>';
+    return '<section class="screen">' + bar('World times', 'lbback', '<span class="mpnet pix" id="lb-net"></span>') + '<div class="scroll"><div class="wrap mpw">' +
+      '<div class="panel mpbox mpf lbme"><label><span class="pix">Your name on the boards</span><input id="lb-name" maxlength="14" autocomplete="nickname" enterkeyhint="done" value="' + esc(LB.name()) + '" placeholder="Type a name"></label>' +
+      '<p class="mute">Your best time and car on each stage are shared with everyone who plays Rally Racers. The same name is used in multiplayer.</p></div>' +
+      '<div class="panel mpbox"><h3>Stage</h3>' + sel + '<div class="mpstage"><canvas id="lb-mini" width="120" height="120"></canvas><div id="lb-sinfo"></div></div></div>' +
+      '<div class="panel mpbox"><h3 id="lb-h">Best times</h3><div id="lb-board"></div></div>' +
+      '</div></div></section>';
+  };
+  function lbRefresh() {
+    if (screen === 'lb') {
+      const n = LB.online();
+      $('lb-net').textContent = n ? 'Online' : LB.connecting() ? 'Connecting' : 'Offline';
+      $('lb-net').className = 'mpnet pix' + (n ? ' ok' : '');
+      const st = STAGE_BY_ID[lbStage], rows = LB.board(lbStage);
+      $('lb-sinfo').innerHTML = '<b>' + esc(mpStageLabel(st)) + '</b><span>' + esc(mpStageInfo(st)) + '</span>';
+      const mini = $('lb-mini'); if (mini.dataset.st !== st.id) { mini.dataset.st = st.id; drawMini(mini, st, 10, 3); }
+      $('lb-h').textContent = rows.length ? rows.length + (rows.length === 1 ? ' driver' : ' drivers') + ' on this stage' : 'Best times';
+      $('lb-board').innerHTML = rows.length ? '<table class="board"><tbody>' + rows.slice(0, 60).map(r => '<tr class="' + (r.me ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + esc(r.name) + (r.me ? ' <span class="mute">(you)</span>' : '') + '<span class="lbcar">' + esc((CAR_BY_ID[r.car] || CARS[0]).name) + '</span></td><td class="t">' + fmtTime(r.t) + '</td><td class="g">' + (r.pos > 1 ? '+' + (r.t - rows[0].t).toFixed(2) : '') + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="mute" style="margin:4px 0">' + (n ? 'Nobody has a time here yet. Finish the stage to put yours up.' : 'Looking for times…') + '</p>';
+    } else if (screen === 'results' && $('lb-rank')) {
+      const st = lastStage && lastStage.id, rows = st ? LB.board(st) : [], me = rows.find(r => r.me);
+      $('lb-rank').textContent = me && rows.length > 1 ? 'You are P' + me.pos + ' of ' + rows.length : 'See everyone\'s times';
+    }
+  }
+  LB.onChange = () => lbRefresh();
   const AFTER = {
+    lb() {
+      const sel = $('lb-st'); sel.addEventListener('change', () => { lbStage = sel.value; Audio2.click(); lbRefresh(); });
+      const n = $('lb-name'), commit = () => { if (n.value.trim() !== LB.name()) LB.setName(n.value); };
+      n.addEventListener('change', commit); n.addEventListener('blur', commit);
+      n.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); n.blur(); } });
+      LB.open(); lbRefresh();
+    },
     lobby() {
       const sel = $('mp-st'); if (sel) sel.addEventListener('change', () => { MP.setStage(sel.value); Audio2.click(); });
       mpRefresh();
@@ -6303,6 +6481,8 @@ const UI = (() => {
       case 'quit': if (MP.racing()) { MP.retire(); show('lobby'); } else show('rally', G.W.stage.ci); break;
       case 'champ': Audio2.medal(3); show('champ'); break;
       case 'mp': Audio2.click(); if (MP.on) show('lobby'); else show('mp'); break;
+      case 'lb': Audio2.click(); lbFrom = screen === 'results' ? 'results' : 'title'; show('lb', v); break;
+      case 'lbback': Audio2.back(); if (lbFrom === 'results' && results && !results.mp) show('results', results); else show('title'); break;
       case 'mpjoin': mpJoin(); break;
       case 'mpleave': Audio2.back(); MP.leave(); show('title'); break;
       case 'mpcar': Audio2.click(); mpCar(+v); break;
@@ -6445,7 +6625,7 @@ const UI = (() => {
     else { e.textContent = 'Split ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; if (MP.racing()) { MP.finished(run); results = { mp: true }; $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call(['done_ok']); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.finish = (run) => { if (G.attract) return; if (MP.racing()) { MP.finished(run); results = { mp: true }; $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call(['done_ok']); return; } results = bankRun(run); LB.publishSoon(); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (p, rumble) => { if (set().vib && touchMode && !G.attract) Haptic.play(p, rumble); };

@@ -1,5 +1,5 @@
 // Rally Racers offline cache: the game opens with no signal, and picks up updates when online.
-const CACHE = 'rally-racers-v20';
+const CACHE = 'rally-racers-v21';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './fonts/fonts.css', './fonts/barlow-semi-condensed-latin-400-normal.woff2', './fonts/barlow-semi-condensed-latin-500-normal.woff2',
   './fonts/barlow-semi-condensed-latin-600-normal.woff2', './fonts/barlow-semi-condensed-latin-700-normal.woff2',
