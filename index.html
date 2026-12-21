@@ -802,6 +802,145 @@ function carModel(id, paintIdx) {
   return _carModelCache[key];
 }
 
+
+// ==== 11b_damage.js ====
+// Visible damage: every knock leaves its mark on the side of the car that took it.
+// Four zones (front, back, left, right) each go from 0 to 4; the car model is rebuilt only when a zone steps up.
+// Damage is for looks: it never changes how the car drives.
+const DMG_ZONES = ['f', 'b', 'l', 'r'];
+const _dmgCache = {};
+function dmgKey(lv) { return lv.join(''); }
+function carModelDamaged(id, paint, lv) {
+  if (!lv || !(lv[0] | lv[1] | lv[2] | lv[3])) return carModel(id, paint);
+  const key = id + ':' + paint + ':' + dmgKey(lv);
+  if (_dmgCache[key]) return _dmgCache[key];
+  const sp = CAR_BY_ID[id], pt = sp.paints[paint % sp.paints.length];
+  const v = buildCarVox(sp, pt);
+  applyDamage(v, sp, pt, lv, strSeed(id) & 0xffff);
+  const m = v.toModel({ noGround: true }); m.name = key;
+  // keep the cache small: a stage only ever needs a handful
+  const keys = Object.keys(_dmgCache); if (keys.length > 40) delete _dmgCache[keys[0]];
+  return (_dmgCache[key] = m);
+}
+function applyDamage(v, sp, pt, lv, seed) {
+  const L = v.sx, W = v.sy, H = v.sz;
+  const TY = 0x16161b, RIM = 0x9a9aa6, GLF = 0x3b5578, GL = 0x27364f;
+  const METAL = [0xb9bcc4, 0x9da1aa, 0xd2d4da], SOOT = 0x2a2a30;
+  const rnd = mulberry32(seed + lv[0] * 7 + lv[1] * 131 + lv[2] * 977 + lv[3] * 7919);
+  const isTyre = (c) => c === TY || c === RIM;
+  const isGlass = (c) => c === GLF || c === GL;
+  const solid = (x, y, z) => v.get(x, y, z);
+  const C = (x, y, z) => v.col(x, y, z);
+  // push one outside voxel in: remove it and darken what is behind (dir = step into the car)
+  const dent = (x, y, z, dx, dy) => {
+    if (!solid(x, y, z) || isTyre(C(x, y, z)) || isGlass(C(x, y, z))) return false;
+    if (!solid(x + dx, y + dy, z)) return false; // never punch a hole right through
+    v.del(x, y, z);
+    v.set(x + dx, y + dy, z, shadeCol(C(x + dx, y + dy, z), 0.55));
+    return true;
+  };
+  const lum = (c) => (((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11) / 255;
+  // bare metal on dark paint, a grey-black scuff on light paint: it has to read from above
+  const scrape = (x, y, z) => { if (solid(x, y, z) && !isTyre(C(x, y, z)) && !isGlass(C(x, y, z)) && v.f[v.i(x, y, z)] !== 2) { const c = C(x, y, z); v.set(x, y, z, lum(c) > 0.62 ? (rnd() < 0.6 ? 0x5c5e66 : 0x7a7c84) : METAL[(rnd() * 3) | 0]); } };
+  // the top of a column: knock the shoulder down and crease the panel next to it
+  const topOf = (x, y) => { for (let z = H - 1; z >= 0; z--) if (solid(x, y, z)) return z; return -1; };
+  const crush = (x, y, inX, inY) => {
+    const z = topOf(x, y); if (z <= zLo || isGlass(C(x, y, z)) || isTyre(C(x, y, z))) return;
+    v.del(x, y, z);
+    const z2 = topOf(x, y); if (z2 >= 0 && !isGlass(C(x, y, z2))) v.set(x, y, z2, shadeCol(C(x, y, z2), 0.6));
+    const z3 = topOf(x + inX, y + inY); if (z3 >= 0 && !isGlass(C(x + inX, y + inY, z3)) && !isTyre(C(x + inX, y + inY, z3))) v.set(x + inX, y + inY, z3, shadeCol(C(x + inX, y + inY, z3), 0.7));
+  };
+  // outermost voxel from a side, along a row
+  const outerY = (x, z, fromLow) => { if (fromLow) { for (let y = 0; y < W >> 1; y++) if (solid(x, y, z)) return y; } else { for (let y = W - 1; y >= W >> 1; y--) if (solid(x, y, z)) return y; } return -1; };
+  const outerX = (y, z, fromFront) => { if (fromFront) { for (let x = L - 1; x > L >> 1; x--) if (solid(x, y, z)) return x; } else { for (let x = 0; x < L >> 1; x++) if (solid(x, y, z)) return x; } return -1; };
+  // the body's height range
+  let zLo = H, zHi = 0;
+  for (let z = 0; z < H; z++) for (let y = 0; y < W; y++) for (let x = 0; x < L; x++) if (solid(x, y, z) && !isTyre(C(x, y, z)) && !isGlass(C(x, y, z))) { if (z < zLo) zLo = z; if (z > zHi) zHi = z; }
+  const zMid = Math.min(zHi, zLo + 4);
+  // ---- the sides: dents and long scrapes ----
+  for (const [zi, low] of [[2, true], [3, false]]) {
+    const n = lv[zi]; if (!n) continue;
+    const dy = low ? 1 : -1;
+    for (let k = 0; k < n * 3; k++) {
+      const x = 2 + ((rnd() * (L - 4)) | 0), z = zLo + 1 + ((rnd() * Math.max(1, zMid - zLo)) | 0);
+      const y = outerY(x, z, low); if (y < 0) continue;
+      dent(x, y, z, 0, dy);
+      if (n >= 2 && rnd() < 0.6) { const y2 = outerY(x + 1, z, low); if (y2 >= 0) dent(x + 1, y2, z, 0, dy); }
+      if (n >= 3 && rnd() < 0.5) { const y3 = outerY(x, z + 1, low); if (y3 >= 0) dent(x, y3, z + 1, 0, dy); }
+      if (n >= 2 && rnd() < 0.35 + n * 0.12) { const yo = outerY(x, zLo + 1, low); if (yo >= 0) crush(x, yo, 0, dy); }
+    }
+    // scrapes: bare metal streaks along the panel
+    for (let s = 0; s < n; s++) {
+      const z = zLo + 1 + ((rnd() * Math.max(1, zHi - zLo - 1)) | 0), x0 = 1 + ((rnd() * (L - 8)) | 0), len = 3 + n * 2 + ((rnd() * 4) | 0);
+      for (let x = x0; x < Math.min(L - 1, x0 + len); x++) { const y = outerY(x, z, low); if (y >= 0 && rnd() < 0.85) scrape(x, y, z); }
+    }
+    // a bad one: a mirror or a wheel arch torn and blackened
+    if (n >= 4) for (let k = 0; k < 6; k++) { const x = 2 + ((rnd() * (L - 4)) | 0), z = zLo + ((rnd() * 2) | 0), y = outerY(x, z, low); if (y >= 0 && !isTyre(C(x, y, z))) v.set(x, y, z, SOOT); }
+  }
+  // ---- the ends: crumpled corners, broken lamps, a lost bumper ----
+  for (const [zi, front] of [[0, true], [1, false]]) {
+    const n = lv[zi]; if (!n) continue;
+    const dx = front ? -1 : 1, xEnd = front ? L - 1 : 0;
+    for (let k = 0; k < n * 4; k++) {
+      const y = 1 + ((rnd() * (W - 2)) | 0), z = zLo + ((rnd() * Math.max(1, zMid - zLo + 1)) | 0);
+      const x = outerX(y, z, front); if (x >= 0) dent(x, y, z, dx, 0);
+    }
+    // the leading edge of the bonnet (or boot) gets knocked down along the hit
+    for (let k = 0; k < n * 2; k++) { const y = 1 + ((rnd() * (W - 2)) | 0), x = outerX(y, zLo + 1, front); if (x >= 0 && rnd() < 0.3 + n * 0.15) crush(x, y, dx, 0); }
+    if (n >= 2) { // lamps go dark
+      for (let z = 0; z < H; z++) for (let y = 0; y < W; y++) for (let x = front ? L - 3 : 0; x < (front ? L : 3); x++) if (solid(x, y, z) && v.f[v.i(x, y, z)] === 2 && rnd() < 0.5 + n * 0.12) v.set(x, y, z, 0x3a3a40);
+    }
+    if (n >= 3) { // one corner folds in
+      const yc = rnd() < 0.5 ? 0 : W - 2;
+      for (let z = zLo; z <= Math.min(zHi, zLo + 3); z++) for (let y = yc; y < yc + 2; y++) { const x = outerX(y, z, front); if (x >= 0 && !isTyre(C(x, y, z))) { v.del(x, y, z); if (solid(x + dx, y, z)) v.set(x + dx, y, z, shadeCol(C(x + dx, y, z), 0.6)); } }
+      // the bonnet (or boot) lid buckles: a dark crease across the top
+      const xc = front ? L - 4 - ((rnd() * 2) | 0) : 3 + ((rnd() * 2) | 0);
+      for (let y = 1; y < W - 1; y++) { let z = H - 1; while (z > 0 && !solid(xc, y, z)) z--; if (z > zLo && !isGlass(C(xc, y, z))) v.set(xc, y, z, shadeCol(C(xc, y, z), 0.62)); }
+    }
+    if (n >= 4) { // the bumper is gone
+      for (let y = 0; y < W; y++) for (const z of [zLo, zLo + 1]) { const x = outerX(y, z, front); if (x >= 0 && Math.abs(x - xEnd) <= 1 && !isTyre(C(x, y, z))) v.del(x, y, z); }
+      for (let y = 1; y < W - 1; y++) { const x = outerX(y, zLo + 2, front); if (x >= 0 && rnd() < 0.5) scrape(x, y, zLo + 2); }
+    }
+  }
+  // ---- the windscreen cracks once the front or both sides have taken enough ----
+  const crack = Math.max(lv[0], Math.floor((lv[2] + lv[3]) / 2));
+  if (crack >= 2) {
+    const glass = [];
+    for (let z = 0; z < H; z++) for (let y = 0; y < W; y++) for (let x = 0; x < L; x++) if (solid(x, y, z) && C(x, y, z) === GLF) glass.push([x, y, z]);
+    if (glass.length) {
+      const [cx, cy, cz] = glass[(rnd() * glass.length) | 0];
+      const rays = crack * 2;
+      for (let r = 0; r < rays; r++) {
+        const a = rnd() * TAU, len = 2 + crack + rnd() * 3;
+        for (let d = 0; d <= len; d += 0.5) {
+          const x = Math.round(cx + Math.cos(a) * d * 0.3), y = Math.round(cy + Math.cos(a + 1.2) * d), z = Math.round(cz + Math.sin(a) * d * 0.4);
+          if (solid(x, y, z) && isGlass(C(x, y, z))) v.set(x, y, z, d < 1 ? 0xf2f6fa : 0xbccbdc);
+        }
+      }
+    }
+  }
+}
+// a hit at world point (x, y): which side of the car took it, and how hard
+function damageCar(car, imp, x, y, scale) {
+  if (!car.dmg) car.dmg = [0, 0, 0, 0];
+  const dx = x - car.x, dy = y - car.y, c = Math.cos(car.a), s = Math.sin(car.a);
+  const fwd = dx * c + dy * s, lat = -dx * s + dy * c;
+  let zi;
+  if (Math.abs(fwd) * 0.8 >= Math.abs(lat)) zi = fwd >= 0 ? 0 : 1; else zi = lat >= 0 ? 3 : 2;
+  const add = (scale || 1) * clamp((imp - 20) / 230, 0.05, 0.55);
+  car.dmg[zi] = Math.min(1, car.dmg[zi] + add);
+  // a big hit spreads a little to the neighbouring panels
+  if (add > 0.25) { const nb = zi < 2 ? [2, 3] : [0, 1]; for (const k of nb) car.dmg[k] = Math.min(1, car.dmg[k] + add * 0.15); }
+  refreshDamage(car);
+}
+function dmgLevels(car) { return car.dmg ? car.dmg.map(d => Math.min(4, Math.floor(d * 5 + 0.0001))) : [0, 0, 0, 0]; }
+function refreshDamage(car) {
+  const lv = dmgLevels(car), k = dmgKey(lv);
+  if (k === car.dmgKey) return false;
+  car.dmgKey = k; car.model = carModelDamaged(car.spec.id, car.paint || 0, lv);
+  return true;
+}
+
 // ==== 12_stack.js ====
 // ---------- sprite stacking ----------
 // Every slice is turned by the same angle, squashed vertically (the camera tilt),
@@ -3527,7 +3666,7 @@ const _S = { fi: 0, d: 0, ad: 0, i: 0, half: 0, on: false, edge: 0, water: 0, su
 function makeCar(carId, paint) {
   const spec = CAR_BY_ID[carId];
   return {
-    spec, model: carModel(carId, paint || 0), x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, z: 0, vz: 0,
+    spec, paint: paint || 0, dmg: [0, 0, 0, 0], dmgKey: '0000', model: carModel(carId, paint || 0), x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, z: 0, vz: 0,
     steer: 0, thr: 0, brk: 0, hb: false, fi: 0, slip: 0, speed: 0, vf: 0, vl: 0, surf: 1, on: true, water: 0, edge: 0,
     air: false, roll: 0, pitch: 0, squash: 0, rpm: 0, gear: 1, shiftT: 0, sink: 0, hitT: 0, bump: 0, d: 0,
   };
@@ -4798,7 +4937,7 @@ const MP = (() => {
       if (S.race && m.r === S.race.rid && !S.race.started) S.race.started = true;
     } else if (m.k === 'p') {
       if (S.race && m.r === S.race.rid) {
-        p.buf.push({ tm: now(), x: m.x, y: m.y, a: m.a, z: m.z || 0, fi: m.i, t: m.t, b: m.b });
+        p.buf.push({ tm: now(), x: m.x, y: m.y, a: m.a, z: m.z || 0, fi: m.i, t: m.t, b: m.b }); if (typeof m.d === 'string' && /^[0-4]{4}$/.test(m.d)) p.dmg = m.d;
         if (p.buf.length > 24) p.buf.splice(0, p.buf.length - 24);
       }
     } else if (m.k === 'fn') {
@@ -4839,7 +4978,7 @@ const MP = (() => {
   function begin(r, st, ids, host) {
     S.race = { rid: r, stage: st, ids: ids.slice(0, 8), host, loaded: new Set(), started: false, fin: {}, mine: null, t0: now(), over: false, names: {}, cols: {} };
     ids.forEach((id, i) => { S.race.cols[id] = COLS[i % COLS.length]; });
-    for (const p of S.peers.values()) p.buf = [];
+    for (const p of S.peers.values()) { p.buf = []; p.dmg = '0000'; }
     if (S.onBegin) S.onBegin(st);
     beat(true);
   }
@@ -4924,7 +5063,7 @@ const MP = (() => {
       if (!S.on || !S.race || S.race.over || !run || G.attract) return;
       const t = now(); if (t - S.posT < 100 || !S.race.started) return; S.posT = t;
       const c = run.car;
-      send('p', { r: S.race.rid, x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, a: Math.round(c.a * 1000) / 1000, z: Math.round((c.z || 0) * 10) / 10, i: Math.round(c.fi), t: Math.round(run.t * 100) / 100, b: c.brk > 0.1 ? 1 : 0 });
+      send('p', { r: S.race.rid, x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, a: Math.round(c.a * 1000) / 1000, z: Math.round((c.z || 0) * 10) / 10, i: Math.round(c.fi), t: Math.round(run.t * 100) / 100, b: c.brk > 0.1 ? 1 : 0, d: c.dmgKey || '0000' });
     },
     // the other cars, smoothly placed 150 ms behind the latest news
     mates() {
@@ -4941,7 +5080,8 @@ const MP = (() => {
           x = lerp(q.x, r.x, k); y = lerp(q.y, r.y, k); a = q.a + angDiff(r.a, q.a) * k; z = lerp(q.z, r.z, k); brk = r.b;
         }
         if (now() - b[b.length - 1].tm > 4000 && !(R.fin[id])) continue; // lost: do not leave a frozen car on the road
-        if (!p.model || p.modelKey !== p.car + ':' + p.paint) { p.model = carModel(p.car, p.paint); p.modelKey = p.car + ':' + p.paint; }
+        const mk = p.car + ':' + p.paint + ':' + (p.dmg || '0000');
+        if (!p.model || p.modelKey !== mk) { p.model = carModelDamaged(p.car, p.paint, (p.dmg || '0000').split('').map(Number)); p.modelKey = mk; }
         out.push({ x, y, a, z, brk, model: p.model, name: p.name, col: R.cols[id] || '#fff' });
       }
       return out;
@@ -5653,11 +5793,13 @@ const FX = {
     const W = run.W, m = W.models[W.om[o]];
     bakeModel(m, m.Nang);
     const a = Math.random() * TAU;
+    damageCar(car, 70, W.ox[o], W.oy[o], 0.3);
     debris.push({ m, x: W.ox[o], y: W.oy[o], z: 1, vx: car.vx * 0.9 + Math.cos(a) * 40, vy: car.vy * 0.9 + Math.sin(a) * 40, vz: 90 + Math.random() * 80, rot: W.orot[o], w: (Math.random() - 0.5) * 14, life: 2.2 });
     if (debris.length > 24) debris.shift();
     Audio2.knock(); cam.shake = Math.min(1, cam.shake + 0.15); if (hasUI) UI.haptic(20);
   },
   crash(car, imp, x, y, mi) {
+    damageCar(car, imp, x, y);
     cam.shake = Math.min(1, cam.shake + imp / 200);
     const m = mi >= 0 ? G.W.models[mi] : null, leafy = m && /pine|spruce|birch|oak|sitka|cedar|sakura|maple|olive|cypress|acacia|palm|bush|hedge|poplar|bamboo/.test(m.name);
     for (let k = 0; k < 8; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 70; spawnP(1, x, y, 4 + Math.random() * 8, Math.cos(a) * s, Math.sin(a) * s, 60 + Math.random() * 60, 0.7, 1, 0, leafy ? (m.name.startsWith('sakura') ? '#f5b5cc' : m.name.startsWith('snow') ? '#ffffff' : '#4f8a45') : (k % 2 ? '#f6c62c' : '#d8d8d8')); }
@@ -5741,6 +5883,11 @@ function stepGame(dt) {
     if (!jump) { car0._rx = car0.x; car0._ry = car0.y; car0._ra = car0.a; car0._lerp = true; car0.x = lerp(car0._px, car0.x, al); car0.y = lerp(car0._py, car0.y, al); car0.a = car0._pa + angDiff(car0.a, car0._pa) * al; car0._lx = car0.x; car0._ly = car0.y; }
   }
   carEffects(G, dt);
+  { const c = run.car, d = c.dmg ? (c.dmg[0] * 1.4 + c.dmg[1] * 0.6 + c.dmg[2] * 0.5 + c.dmg[3] * 0.5) / 3 : 0;
+    if (d > 0.32 && !c.sink && Math.random() < dt * (4 + d * 14)) {
+      const ex = c.x + Math.cos(c.a) * c.spec.L * (c.spec.buggy ? -0.3 : 0.32), ey = c.y + Math.sin(c.a) * c.spec.L * (c.spec.buggy ? -0.3 : 0.32);
+      spawnP(0, ex + (Math.random() - 0.5) * 6, ey + (Math.random() - 0.5) * 6, 8 + (c.z || 0), c.vx * 0.15 + (Math.random() - 0.5) * 12, c.vy * 0.15 + (Math.random() - 0.5) * 12, 16, 0.6 + Math.random() * 0.4, 1.5, 5, d > 0.6 ? '#5c5e66' : '#8a8c94');
+    } }
   stepParticles(dt); stepDebris(dt);
   updateCam(run, dt, false);
   Audio2.update(run, dt, G);
