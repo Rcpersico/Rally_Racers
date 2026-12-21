@@ -2,7 +2,7 @@
   "name": "Rally Racers",
   "short_name": "Rally Racers",
   "start_url": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "any",
   "background_color": "#0d0f15",
   "theme_color": "#0d0f15",
