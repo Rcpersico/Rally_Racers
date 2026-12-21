@@ -374,7 +374,7 @@ function cssCol(c, a) {
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function fmtTime(t, short) {
   if (t == null || !isFinite(t)) return '--:--.--';
-  const m = Math.floor(t / 60), s = t - m * 60;
+  const c = Math.round(t * 100), m = Math.floor(c / 6000), s = (c - m * 6000) / 100;
   return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2);
 }
 function fmtDelta(d) { return (d < 0 ? '-' : '+') + Math.abs(d).toFixed(2); }
@@ -564,7 +564,62 @@ const CARS = [
     paints: [
       { body: 0xf08a2c, acc: 0x1d1d24 }, { body: 0x49b8d8, acc: 0xf0ede4 }, { body: 0xd9483b, acc: 0xf6c42d },
       { body: 0x7be04a, acc: 0x1d1d24 }, { body: 0xf0ede4, acc: 0xd9483b } ] },
+  { id: 'teckel', name: 'Teckel 1200', tag: 'Air-cooled bubble. Slow, cheerful, and it never gives up.', price: 1500, pitch: 74,
+    L: 23, W: 12, hood: 4, roof: 9, cab0: 5, cab1: 15, rakeF: 1.6, rakeR: 1.6, nose: 3, tail: 1, wr: 3, wf: 16, spoiler: 'none', round: 1,
+    power: 0.72, top: 0.82, grip: 0.95, steer: 1.04, loose: 0.97, drive: 'rwd',
+    paints: [
+      { body: 0x8fc4d8, acc: 0xf2efe6, style: 'band' }, { body: 0xf2c230, acc: 0x1d1d24, style: 'side' }, { body: 0x5a9a4a, acc: 0xf2efe6, style: 'center' },
+      { body: 0xe8e0cc, acc: 0xd9483b, style: 'twin' }, { body: 0xd9683b, acc: 0xf2efe6, style: 'band' } ] },
+  { id: 'brumby', name: 'Brumby V8', tag: 'Big-block muscle on gravel. All torque, little finesse.', price: 9000, pitch: 42,
+    L: 31, W: 14, hood: 4, roof: 7, cab0: 8, cab1: 18, rakeF: 1.2, rakeR: 2.4, nose: 2, tail: 0, wr: 4, wf: 24, spoiler: 'duck', scoop: 1,
+    power: 1.15, top: 1.04, grip: 0.95, steer: 0.98, loose: 1.03, drive: 'rwd',
+    paints: [
+      { body: 0x2a5a3a, acc: 0xf2efe6, style: 'twin' }, { body: 0xf08a2c, acc: 0x1d1d24, style: 'twin' }, { body: 0x1d1d24, acc: 0xd9b451, style: 'side' },
+      { body: 0xd9372e, acc: 0xf2efe6, style: 'center' }, { body: 0x49b8d8, acc: 0x1d1d24, style: 'split' } ] },
+  { id: 'dakar', name: 'Dakar Pickup', tag: 'Long-travel desert truck. Sand and rocks are home.', price: 13000, pitch: 48,
+    L: 31, W: 15, hood: 5, roof: 10, cab0: 13, cab1: 22, rakeF: 1.0, rakeR: 0.3, nose: 1, tail: 0, wr: 4, wf: 24, spoiler: 'none', lift: 2, bed: 1, light: 1,
+    power: 1.0, top: 0.93, grip: 0.99, steer: 0.95, loose: 1.26, drive: 'awd',
+    paints: [
+      { body: 0xe8e0cc, acc: 0xd9483b, acc2: 0x2c5fb8, style: 'side' }, { body: 0xd9683b, acc: 0x1d1d24, style: 'band' }, { body: 0x2c4a6a, acc: 0xf2c230, style: 'split' },
+      { body: 0x6a7a44, acc: 0xe8e0cc, style: 'side' }, { body: 0xf2efe6, acc: 0x2bb673, style: 'center' } ] },
+  { id: 'mammut', name: 'Mammut 6x6', tag: 'A six-wheeled rally truck. Unstoppable, if not quick to turn.', price: 17000, pitch: 38,
+    L: 36, W: 16, hood: 6, roof: 13, cab0: 23, cab1: 34, rakeF: 0.4, rakeR: 0.1, nose: 1, tail: 0, wr: 3, wm: 12, wf: 28, spoiler: 'none', lift: 2, box: 1, light: 1,
+    power: 1.02, top: 0.91, grip: 1.0, steer: 0.88, loose: 1.28, drive: 'awd',
+    paints: [
+      { body: 0x2c5fb8, acc: 0xf2efe6, style: 'side' }, { body: 0xd9372e, acc: 0xf2efe6, style: 'band' }, { body: 0xf2c230, acc: 0x1d1d24, style: 'split' },
+      { body: 0xf2efe6, acc: 0xd9683b, style: 'center' }, { body: 0x3a3e46, acc: 0x8fc4d8, style: 'side' } ] },
+  { id: 'quadra', name: 'Quadra HF', tag: 'The boxy legend. Flared arches, four-wheel drive, no weaknesses.', price: 20000, pitch: 58,
+    L: 27, W: 15, hood: 4, roof: 9, cab0: 3, cab1: 18, rakeF: 0.8, rakeR: 0.3, nose: 2, tail: 0, wr: 3, wf: 20, spoiler: 'lip', wide: 1,
+    power: 1.1, top: 1.02, grip: 1.07, steer: 1.07, loose: 1.12, drive: 'awd',
+    paints: [
+      { body: 0xf2efe6, acc: 0xd9372e, acc2: 0x2c5fb8, style: 'center' }, { body: 0xd9372e, acc: 0xf2efe6, style: 'split' }, { body: 0x1d2f6f, acc: 0xf2c230, style: 'band' },
+      { body: 0x2bb673, acc: 0xf2efe6, style: 'side' }, { body: 0x1d1d24, acc: 0xd9b451, style: 'twin' } ] },
+  { id: 'typhoon', name: 'Typhoon Evo', tag: 'Turbo four-door. Spits flames, corners flat.', price: 26000, pitch: 60,
+    L: 30, W: 14, hood: 4, roof: 8, cab0: 7, cab1: 20, rakeF: 1.5, rakeR: 1.1, nose: 3, tail: 0, wr: 4, wf: 23, spoiler: 'wing', scoop: 1,
+    power: 1.16, top: 1.06, grip: 1.09, steer: 1.1, loose: 1.07, drive: 'awd',
+    paints: [
+      { body: 0xf2efe6, acc: 0xd9372e, style: 'split' }, { body: 0x2c5fb8, acc: 0xf2c230, style: 'side' }, { body: 0x1d1d24, acc: 0xd9372e, style: 'center' },
+      { body: 0xa8adb6, acc: 0x1d2f6f, style: 'twin' }, { body: 0xf2c230, acc: 0x1d1d24, style: 'band' } ] },
+  { id: 'volt', name: 'Volt E-1', tag: 'Electric hypercar. Silent, savage, instant.', price: 38000, pitch: 120, electric: 1,
+    L: 29, W: 15, hood: 3, roof: 7, cab0: 8, cab1: 19, rakeF: 2.2, rakeR: 1.6, nose: 4, tail: 0, wr: 4, wf: 22, spoiler: 'lightbar', wide: 1,
+    power: 1.42, top: 1.12, grip: 1.1, steer: 1.1, loose: 1.06, drive: 'awd',
+    paints: [
+      { body: 0xf2f4f6, acc: 0x18c8d8, style: 'split' }, { body: 0x1d1d24, acc: 0x8ff8ff, style: 'center' }, { body: 0x6a3ad8, acc: 0xf2f4f6, style: 'side' },
+      { body: 0x18c8a0, acc: 0x1d1d24, style: 'twin' }, { body: 0xd8d8de, acc: 0xff3a5a, style: 'band' } ] },
+  { id: 'ascent', name: 'Ascent T16', tag: 'Built for the clouds at Pikes Peak. The fastest thing in the game.', price: 60000, pitch: 66,
+    L: 31, W: 16, hood: 3, roof: 7, cab0: 9, cab1: 20, rakeF: 2.0, rakeR: 0.9, nose: 4, tail: 0, wr: 4, wf: 23, spoiler: 'pikes', wide: 1,
+    power: 1.34, top: 1.16, grip: 1.12, steer: 1.14, loose: 1.08, drive: 'awd',
+    paints: [
+      { body: 0xf2c230, acc: 0x1d1d24, style: 'split' }, { body: 0xd9372e, acc: 0xf2efe6, style: 'band' }, { body: 0xf2efe6, acc: 0x2c5fb8, acc2: 0xd9372e, style: 'center' },
+      { body: 0x1d1d24, acc: 0xf08a2c, style: 'twin' }, { body: 0x2bb673, acc: 0xf2c230, style: 'side' } ] },
 ];
+CARS.sort((a, b) => a.price - b.price);
+function numWord(n, cap) {
+  const U = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const T = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const w = n < 20 ? U[n] : T[(n / 10) | 0] + (n % 10 ? '-' + U[n % 10] : '');
+  return cap ? w[0].toUpperCase() + w.slice(1) : w;
+}
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
 function buildCarVox(sp, pt, o) {
@@ -576,6 +631,7 @@ function buildCarVox(sp, pt, o) {
   const v = new Vox(L, W, roof + 4);
   v.box(0, 0, z0, L, W, hood + 1, B);
   for (let z = 0; z <= hood; z++) { v.del(0, 0, z); v.del(0, W - 1, z); v.del(L - 1, 0, z); v.del(L - 1, W - 1, z); }
+  if (sp.round) for (let z = hood - 1; z <= hood; z++) for (const [x, y] of [[0, 1], [1, 0], [L - 1, 1], [L - 2, 0], [0, W - 2], [1, W - 1], [L - 1, W - 2], [L - 2, W - 1]]) v.del(x, y, z);
   if (sp.nose) v.cut(L - sp.nose, 0, hood, L, W, hood + 1);
   if (sp.nose > 2) v.cut(L - 1, 0, hood - 1, L, W, hood);
   if (sp.tail) v.cut(0, 0, hood, sp.tail, W, hood + 1);
@@ -596,8 +652,11 @@ function buildCarVox(sp, pt, o) {
       v.set(x, y, z, c);
     }
   }
+  if (sp.round) for (const [x, y] of [[Math.round(sp.cab0 + sp.rakeR * (roof - hood - 1)), 1], [Math.round(sp.cab0 + sp.rakeR * (roof - hood - 1)), W - 2], [Math.round(sp.cab1 - sp.rakeF * (roof - hood - 1)), 1], [Math.round(sp.cab1 - sp.rakeF * (roof - hood - 1)), W - 2]]) v.del(x, y, roof);
+  if (sp.bed) { v.cut(1, 1, hood, sp.cab0 - 1, W - 1, hood + 1); v.box(2, 2, hood - 1, sp.cab0 - 2, W - 2, hood, DK); v.cyl(5, W / 2, hood, hood + 2, 2.6, TY); v.set(5, Math.floor(W / 2), hood + 1, RIM); }
+  if (sp.box) { v.box(1, 1, hood + 1, sp.cab0 - 1, W - 1, roof + 1, (x, y, z) => z === roof ? shadeCol(pt.acc, 0.9) : (y === 1 || y === W - 2) && z > hood + 2 && z < roof - 1 && x % 6 > 1 ? pt.acc : shadeCol(pt.acc, 0.8)); }
   // wheels
-  for (const wx of [sp.wr, sp.wf]) for (const y of [0, W - 1]) {
+  for (const wx of (sp.wm ? [sp.wr, sp.wm, sp.wf] : [sp.wr, sp.wf])) for (const y of [0, W - 1]) {
     const h = 2 + lift;
     v.box(wx + 1, y, 0, wx + 4, y + 1, 1, TY);
     v.box(wx, y, 1, wx + 5, y + 1, h, TY);
@@ -641,6 +700,12 @@ function buildCarVox(sp, pt, o) {
   const rz = roof;
   if (sp.spoiler === 'lip') v.box(sp.cab0 - 1, 2, rz, sp.cab0, W - 2, rz + 1, DK);
   if (sp.spoiler === 'duck') v.box(0, 1, hood + 1, 2, W - 1, hood + 2, shadeCol(B, 0.8));
+  if (sp.spoiler === 'lightbar' || sp.light) { v.box(L - 1, 2, hood - 1, L, W - 2, hood, 0x8ff8ff, 2); for (let y = 2; y < W - 2; y++) v.set(0, y, hood - 1, 0xff3a5a, 2); }
+  if (sp.spoiler === 'pikes') {
+    v.box(0, 0, roof + 1, 5, W, roof + 2, pt.acc); for (const y of [0, W - 1]) v.box(0, y, roof - 1, 5, y + 1, roof + 3, DK);
+    for (const y of [3, W - 4]) for (let z = hood + 1; z <= roof; z++) v.set(1, y, z, DK);
+    v.box(L - 1, 0, z0, L, W, z0 + 1, DK); for (const y of [0, W - 1]) v.box(L - 4, y, hood - 1, L - 1, y + 1, hood, DK);
+  }
   if (sp.spoiler === 'louvre') for (let x = 1; x < sp.cab0 - 1; x += 2) v.box(x, 3, hood, x + 1, W - 3, hood + 1, DK);
   if (sp.spoiler === 'wing' || sp.spoiler === 'bigwing') {
     const wz = sp.spoiler === 'bigwing' ? roof : roof - 1, wl = sp.spoiler === 'bigwing' ? 4 : 3;
@@ -1702,6 +1767,184 @@ FLAGS.id = [[0xd0362e, 0xf5f5f5], 0];
 FLAGS.cl = [[0xf5f5f5, 0xd0362e], 0, 0x2456a9];
 for (const k of ['id', 'cl']) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
 
+// ---- models3.js ----
+// ===== The Netherlands =====
+// a tower mill whose sails turn between the two frames
+function vWindmill(f) {
+  const v = new Vox(34, 18, 46), body = speck([[0x6a5a4a, 3], [0x7a6a58, 4], [0x5a4c3e, 2]], 600);
+  v.cyl(17, 7, 0, 6, 7.5, 0x8a3a2a); // brick base
+  v.cyl(17, 7, 6, 30, t => 6.5 - t * 2.5, body); // thatched tower
+  v.box(10, 0, 6, 24, 15, 7, 0x5a3a28); for (let x = 10; x < 24; x += 2) v.set(x, 14, 7, 0x5a3a28); // the stage round the waist
+  v.ell(17, 7, 31, 4.5, 5, 3, 0x3a3a40); // cap
+  const hub = [17, 13, 31];
+  for (let k = 0; k < 4; k++) {
+    const a = f * Math.PI / 4 + k * Math.PI / 2 + 0.25, ca = Math.cos(a), sa = Math.sin(a);
+    for (let d = 1; d < 15; d += 0.5) {
+      const x = hub[0] + ca * d, z = hub[2] + sa * d;
+      v.set(x, hub[1], z, 0x4a3a2a);
+      if (d > 3) for (let w = 1; w <= 3; w++) { const xx = x - sa * w, zz = z + ca * w; v.set(xx, hub[1], zz, ((Math.round(d) + w) % 2) ? 0xf2efe6 : 0xa89a80, 3); }
+    }
+  }
+  v.set(hub[0], hub[1], hub[2], 0x2a2a30); v.set(hub[0], hub[1] - 1, hub[2], 0x2a2a30);
+  return v;
+}
+def('windmill_a', { N: 48, col: 7 }, () => vWindmill(0));
+def('windmill_b', { N: 48, col: 7 }, () => vWindmill(1));
+def('house_nl0', { N: 96, col: [9, 10], night: true }, (n) => vHouse({ w: 14, d: 18, wallH: 9, roof: 'gable', wall: 0x9a4a3a, brick: 1, roofC: 0x3a3a40, door: 0x2f6a4a, shutter: 0x2f6a4a, chimney: 1, chimC: 0x7a3a2c, seed: 601 }, n));
+def('house_nl1', { N: 96, col: [9, 10], night: true }, (n) => vHouse({ w: 14, d: 16, wallH: 8, roof: 'gable', wall: 0xf2efe6, roofC: 0x9a4a30, tiles: 1, door: 0x2a4a7a, shutter: 0x2a4a7a, seed: 602 }, n));
+def('farm_nl', { N: 96, col: [15, 10], night: true }, (n) => vHouse({ w: 28, d: 18, wallH: 6, roof: 'hip', wall: 0x8a4a3a, brick: 1, roofC: 0x9a8050, door: 0x2f6a4a, shutter: 0xf2efe6, seed: 603 }, n));
+def('cow_nl', { N: 32, col: 4 }, () => vQuad({ L: 10, W: 5, leg: 3, h: 8, neck: 1, lean: 0.3, body: 0xf2efe6, legC: 0xd8d4cc, head: 0xf2efe6, headL: 3, headH: 3, pattern: (x, y, z) => hashf(x >> 1, y >> 1, z >> 1) < 0.45 ? 0x1d1d24 : 0xf2efe6 }));
+def('bike', { N: 16, col: 1, knock: true, shadow: false }, () => { const v = new Vox(9, 3, 6); for (const x of [1, 7]) { v.box(x - 1, 1, 0, x + 2, 2, 3, 0x1d1d24); } v.line(1, 1, 2, 7, 1, 2, 0x2c5fb8); v.line(3, 1, 2, 3, 1, 4, 0x2c5fb8); v.line(7, 1, 2, 7, 1, 5, 0x6a6a72); v.set(3, 1, 5, 0x1d1d24); v.set(7, 1, 5, 0x6a6a72); return v; });
+def('willow', { N: 16, col: 2 }, () => { const v = new Vox(16, 16, 15), rnd = mulberry32(605); v.cyl(8, 8, 0, 7, 1.8, 0x5a4a3a); for (let k = 0; k < 22; k++) { const a = rnd() * TAU, d = rnd() * 5; v.line(8, 8, 7, 8 + Math.cos(a) * d, 8 + Math.sin(a) * d, 11 + rnd() * 3, rnd() < 0.5 ? 0x8aa86a : 0x9ab878); } return v; });
+def('bollard', { N: 1, col: 1, knock: true, shadow: false }, () => { const v = new Vox(4, 4, 8); v.box(1, 1, 0, 3, 3, 8, (x, y, z) => z % 3 === 2 ? 0xf2efe6 : 0xd9372e); return v; });
+def('barge', { N: 48, shadow: false }, () => { const v = new Vox(26, 8, 6); v.box(1, 1, 0, 25, 7, 2, 0x2a3a4a); v.box(0, 2, 1, 1, 6, 2, 0x2a3a4a); v.box(4, 2, 2, 14, 6, 4, 0xc8b88a); v.box(18, 2, 2, 23, 6, 5, 0xf2efe6); v.box(18, 2, 5, 23, 6, 6, 0xd9372e); v.set(9, 4, 4, 0xd9b451); return v; });
+// ===== Canada =====
+for (let i = 0; i < 2; i++) def('aspen' + i, { N: 24, col: 1.6, grain: 0.05 }, () => vBroad({ r: 6 + i, h: 22 + i * 3, cr: 7, tr: 1.2, trunk: 0xe9e6dc, birch: 1, c: [[0xc88a18, 0xe0a828, 0xf2cc4a], [0xd87a1a, 0xe8962a, 0xf2b84a]][i], seed: 610 + i, blobs: 5 }));
+def('spruce_ca', { N: 16, col: 2.2, grain: 0.06 }, () => vConifer({ r: 5, h: 32, th: 3, tiers: 7, c: [0x163a2c, 0x1f4a36, 0x2a5a40], seed: 612 }));
+def('cabin_log', { N: 96, col: [11, 8], night: true }, (n) => { const v = vHouse({ w: 20, d: 14, wallH: 7, roof: 'gable', wall: 0x7a5232, roofC: 0x3f5a3a, door: 0x4a2e1c, chimney: 1, chimC: 0x7a756c, seed: 613, floors: 1 }, n); return v.paint((x, y, z, c, top, side) => side && !top && c === 0x7a5232 ? (z % 2 ? 0x8a6038 : 0x6a4428) : null); });
+def('totem', { N: 16, col: 2.6 }, () => {
+  const v = new Vox(14, 7, 36), C = [0xd9372e, 0x2a2a30, 0x2f8a8a, 0xf2c230, 0xf2efe6];
+  v.cyl(7, 3, 0, 32, 3, (x, y, z) => { const band = Math.floor(z / 6), k = z % 6; if (k === 0) return 0x2a2a30; if ((k === 2 || k === 3) && (x === 5 || x === 9)) return 0xf2efe6; if (k === 2 && (x === 6 || x === 8)) return 0x2a2a30; return [0xd9372e, 0x2f8a8a, 0x8a5a3a, 0xf2c230, 0x7a4e32][band % 5]; });
+  for (let x = 1; x < 13; x++) v.set(x, 3, 26, (x === 1 || x === 12) ? 0xd9372e : 0x2a2a30); // the outspread wings
+  for (let x = 2; x < 12; x++) v.set(x, 3, 27, 0x2f8a8a);
+  v.ell(7, 3, 33, 2.4, 2, 2.4, 0x7a4e32); v.set(7, 1, 33, 0xf2c230);
+  return v;
+});
+def('bear', { N: 32, col: 4 }, () => vQuad({ L: 9, W: 5, leg: 3, h: 8, neck: 1, lean: 0.2, body: 0x1f1a18, legC: 0x15120f, head: 0x2a2420, headL: 3, headH: 3, extra: (v, x0, y0, hx, hz) => { v.set(hx + 2, y0 + 2, hz, 0x6a5040); v.set(hx, y0 + 1, hz + 3, 0x1f1a18); v.set(hx, y0 + 3, hz + 3, 0x1f1a18); } }));
+def('canoe', { N: 32, shadow: false }, () => { const v = new Vox(16, 4, 3); v.box(1, 0, 0, 15, 4, 2, 0xd9372e); v.box(0, 1, 1, 16, 3, 2, 0xd9372e); v.box(2, 1, 1, 14, 3, 2, 0x5a3a28); v.set(6, 1, 2, 0xf2c230); v.set(10, 2, 2, 0x2c5fb8); return v; });
+def('floatplane', { N: 48, shadow: false }, () => {
+  const v = new Vox(24, 28, 9);
+  for (const y of [8, 19]) v.box(2, y, 0, 22, y + 2, 2, 0xd8d8de); // floats
+  v.box(6, 11, 3, 20, 17, 7, 0xf2c230); v.box(16, 12, 6, 19, 16, 8, 0x3b5578); v.box(20, 12, 3, 22, 16, 6, 0x2a2a30);
+  v.box(11, 0, 7, 15, 28, 8, 0xf2c230); v.box(1, 13, 4, 6, 15, 8, 0xf2c230); v.box(0, 10, 7, 4, 18, 8, 0xd9372e); // wing and tail
+  v.box(22, 13, 3, 23, 15, 7, 0x6a6a72);
+  return v;
+});
+// ===== Greece =====
+def('house_gr0', { N: 96, col: [9, 8], night: true }, (n) => vHouse({ w: 16, d: 14, wallH: 8, roof: 'flat', wall: 0xf6f4ee, roofC: 0xeae6dc, door: 0x2c6bb3, shutter: 0x2c6bb3, seed: 620 }, n));
+def('house_gr1', { N: 96, col: [8, 7], night: true }, (n) => vHouse({ w: 14, d: 12, wallH: 7, roof: 'flat', wall: 0xf6f4ee, roofC: 0xeae6dc, door: 0x3f8a6a, shutter: 0x3f8a6a, seed: 621 }, n));
+def('chapel_gr', { N: 96, col: [7, 9], night: true }, (n) => {
+  const v = new Vox(16, 20, 20), W = 0xf6f4ee, B = 0x2c6bb3;
+  v.box(2, 2, 0, 14, 18, 9, W); v.box(7, 17, 0, 9, 18, 5, B); // door
+  for (const y of [6, 12]) for (const x of [2, 13]) v.box(x, y, 3, x + 1, y + 2, 6, n ? 0xffd77a : 0x2c3d57, n ? 2 : 1);
+  v.cyl(8, 10, 9, 11, 5, W); v.ell(8, 10, 11, 5, 5, 5, (x, y, z) => hashf(x, y, z) < 0.15 ? 0x3a7ac8 : B); v.box(8, 10, 16, 9, 11, 19, 0xd9b451); v.box(7, 10, 17, 10, 11, 18, 0xd9b451);
+  v.box(5, 17, 9, 11, 19, 14, W); v.cut(7, 17, 10, 9, 19, 12); v.set(8, 18, 11, 0xd9b451); // the bell gable
+  return v;
+});
+def('ruins', { N: 48, col: [16, 9], grain: 0.05 }, () => {
+  const v = new Vox(38, 22, 22), M = speck([[0xe8e0cc, 4], [0xd8ceb4, 3], [0xc4b898, 2]], 625);
+  v.box(0, 0, 0, 38, 22, 2, M); v.box(2, 2, 2, 36, 20, 3, M);
+  for (let k = 0; k < 8; k++) for (const y of [4, 17]) { const x = 4 + k * 4.3, h = (k === 2 && y === 17) || k === 6 ? 7 : 16; v.cyl(x, y, 3, 3 + h, 1.3, (xx, yy, z) => (z % 4 === 0) ? 0xd8ceb4 : 0xece6d6); if (h > 10) v.box(x - 1.5, y - 1.5, 3 + h, x + 2, y + 2, 4 + h, M); }
+  v.box(2, 2, 20, 26, 6, 22, M); v.box(2, 15, 20, 20, 19, 22, M); // what is left of the beams
+  for (let k = 0; k < 5; k++) v.cyl(20 + k * 3.4, 10 + (k % 2) * 2, 3, 4.5, 1.3, 0xd8ceb4); // fallen drums
+  return v;
+});
+def('maquis', { N: 16, col: 2.2 }, () => vBush({ r: 5, h: 5, c: [0x4f6a3a, 0x627e46, 0x7a9456], seed: 626, flower: 0xc8a8e8 }));
+for (let i = 0; i < 3; i++) def('limerock' + i, { N: 32, col: 2.5 + i * 1.6, grain: 0.06 }, () => vRock({ r: 3 + i * 2, h: 2 + i * 1.4, c: [0xb8b0a0, 0xd0c8b8, 0xe4dccc], seed: 627 + i }));
+def('donkey', { N: 32, col: 2.5 }, () => vQuad({ L: 7, W: 3, leg: 4, h: 7, neck: 3, lean: 0.5, body: 0x7a746c, legC: 0x6a645c, head: 0x8a847a, headL: 3, extra: (v, x0, y0, hx, hz) => { v.set(hx + 2, y0 + 1, hz, 0xe8e2d8); v.set(hx, y0, hz + 2, 0x7a746c); v.set(hx, y0, hz + 3, 0x7a746c); v.set(hx, y0 + 2, hz + 2, 0x7a746c); v.set(hx, y0 + 2, hz + 3, 0x7a746c); } }));
+def('caique', { N: 32, shadow: false }, () => { const v = new Vox(16, 6, 6); v.box(1, 0, 0, 15, 6, 2, (x, y, z) => z === 1 ? 0x2c6bb3 : 0xf6f4ee); v.box(0, 1, 1, 16, 5, 2, 0xd9372e); v.box(6, 1, 2, 11, 5, 5, 0xf6f4ee); v.box(6, 1, 5, 11, 5, 6, 0x2c6bb3); return v; });
+// ===== Australia =====
+for (let i = 0; i < 2; i++) def('ghostgum' + i, { N: 24, col: 1.8, grain: 0.05 }, () => {
+  const v = new Vox(22, 22, 28 + i * 3), rnd = mulberry32(640 + i), W = 0xf0ebe0, top = 24 + i * 3;
+  v.cyl(11, 11, 0, 12, 1.5, W);
+  for (let k = 0; k < 4; k++) { const a = rnd() * TAU, d = 5 + rnd() * 3; v.line(11, 11, 10, 11 + Math.cos(a) * d, 11 + Math.sin(a) * d, top - 4, W); v.ell(11 + Math.cos(a) * d, 11 + Math.sin(a) * d, top - 3, 3.5, 3.5, 2.2, leaf(0x6a7a4a, 0x84925e, 0xa0aa76, 641 + i)); }
+  return v;
+});
+def('spinifex', { N: 16, shadow: false }, () => { const v = new Vox(12, 12, 6), rnd = mulberry32(645); v.ell(6, 6, 0, 5, 5, 3, speck([[0xc8b060, 3], [0xb09a4a, 3], [0xd8c47a, 2]], 646)); for (let k = 0; k < 10; k++) { const a = rnd() * TAU; v.line(6, 6, 2, 6 + Math.cos(a) * 5, 6 + Math.sin(a) * 5, 4 + rnd() * 2, 0xe0cc88); } return v; });
+function vRoo(up) {
+  return vQuad({ L: 5, W: 3, leg: up ? 4 : 3, h: up ? 9 : 7, neck: 2, lean: 0.1, body: 0xb8764a, legC: 0x9a603a, head: 0xc8865a, headL: 2, headH: 2,
+    extra: (v, x0, y0, hx, hz) => { v.box(x0 - 3, y0 + 1, up ? 4 : 1, x0, y0 + 2, up ? 5 : 3, 0x9a603a); v.set(hx, y0, hz + 2, 0xb8764a); v.set(hx, y0 + 2, hz + 2, 0xb8764a); } });
+}
+def('roo_a', { N: 32, col: 2 }, () => vRoo(false));
+def('roo_b', { N: 32, col: 2 }, () => vRoo(true));
+def('emu', { N: 32, col: 1.5 }, () => vQuad({ L: 4, W: 3, leg: 5, h: 9, neck: 4, lean: 0.25, body: 0x4a3a30, legC: 0x8a7a60, neckC: 0x6a6a7a, head: 0x3a3a48, headL: 2, headH: 1 }));
+function vWindpump(f) {
+  const v = new Vox(26, 26, 34);
+  for (const [x, y] of [[9, 9], [17, 9], [9, 17], [17, 17]]) v.line(x, y, 0, 13, 13, 24, 0x8a8e96);
+  v.cyl(13, 13, 24, 27, 1.2, 0x6a6e76);
+  for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + f * Math.PI / 12; for (let d = 1; d < 7; d++) v.set(13 + Math.cos(a) * d, 12, 27 + Math.sin(a) * d, d > 5 ? 0xd8dce2 : 0xa8acb4); }
+  v.box(13, 13, 26, 21, 14, 28, 0x6a6e76); v.box(19, 13, 25, 21, 14, 30, 0xd9372e); // the tail vane
+  v.cyl(4, 21, 0, 6, 4, (x, y, z) => z === 5 ? 0x6a6e76 : (z % 2 ? 0xa8acb4 : 0xb8bcc4)); // tank
+  return v;
+}
+def('windpump_a', { N: 32, col: 4 }, () => vWindpump(0));
+def('windpump_b', { N: 32, col: 4 }, () => vWindpump(1));
+def('farm_au', { N: 96, col: [14, 11], night: true }, (n) => { const v = vHouse({ w: 24, d: 16, wallH: 7, roof: 'hip', pitch: 0.6, wall: 0xe8dcc4, roofC: 0x9aa0a8, door: 0x3f6a4a, shutter: 0x3f6a4a, seed: 650, floors: 1 }, n); const big = new Vox(v.sx + 4, v.sy + 4, v.sz); for (let z = 0; z < v.sz; z++) for (let y = 0; y < v.sy; y++) for (let x = 0; x < v.sx; x++) if (v.get(x, y, z)) big.set(x + 2, y, z, v.col(x, y, z), v.get(x, y, z)); big.box(0, v.sy - 2, 6, v.sx + 4, v.sy + 4, 7, (x) => x % 2 ? 0xa8b0b8 : 0x8a9098); for (let x = 1; x < v.sx + 4; x += 5) big.box(x, v.sy + 3, 0, x + 1, v.sy + 4, 6, 0xf2efe6); return big; });
+def('roadtrain', { N: 48, col: [24, 6] }, () => {
+  const v = new Vox(54, 12, 12), C = [0xd9372e, 0xa8adb6, 0xa8adb6, 0xa8adb6];
+  v.box(44, 1, 2, 54, 11, 10, C[0]); v.box(51, 2, 6, 53, 10, 9, 0x3b5578); v.box(53, 2, 2, 54, 10, 6, 0xb8bcc4); // cab with a roo bar
+  for (let t = 0; t < 3; t++) { const x0 = 1 + t * 14; v.box(x0, 1, 2, x0 + 13, 11, 10, (x, y, z) => (x % 3 === 0) ? 0x8a9098 : 0xb8bcc4); }
+  for (let x = 2; x < 54; x += 7) for (const y of [0, 10]) v.box(x, y, 0, x + 3, y + 2, 3, 0x16161b);
+  return v;
+});
+def('uluru', { N: 48, col: 30, grain: 0.04 }, () => {
+  const v = new Vox(92, 44, 26), c = (x, y, z) => (z % 4 === 1 && hashf(x >> 2, y, z) < 0.6) ? 0xa84a24 : (hashf(x, y, z) < 0.25 ? 0xd06a34 : 0xc05a2c);
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 92; x++) {
+    const dx = (x - 46) / 45, dy = (y - 22) / 21, d = dx * dx * dx * dx + dy * dy; if (d > 1) continue;
+    const h = Math.round(24 * Math.pow(1 - d, 0.35) - (Math.sin(x * 0.4) > 0.85 ? 3 : 0));
+    for (let z = 0; z < h; z++) v.set(x, y, z, c);
+  }
+  return v;
+});
+// ===== Mongolia =====
+def('ger', { N: 1, col: 7, night: true }, (n) => {
+  const v = new Vox(18, 18, 12);
+  v.cyl(9, 9, 0, 6, 8, (x, y, z) => z === 5 ? 0xb8b0a0 : (z === 1 ? 0xd8a040 : 0xf2efe6));
+  v.cyl(9, 9, 6, 10, t => 8 - t * 6.5, (x, y, z) => hashf(x, y, z) < 0.1 ? 0xe2ddd0 : 0xf2efe6); v.cyl(9, 9, 9, 11, 1.6, 0xd9372e);
+  v.box(8, 16, 0, 11, 17, 5, 0xe07a2c); v.set(9, 16, 4, 0x2c5fb8); v.set(10, 16, 4, 0x2c5fb8);
+  if (n) v.set(9, 16, 2, 0xffd77a, 2);
+  v.box(9, 1, 8, 10, 3, 12, 0x6a6a72); // stovepipe
+  return v;
+});
+def('camel2', { N: 32, col: 4 }, () => vQuad({ L: 10, W: 4, leg: 6, h: 10, neck: 5, lean: 0.5, body: 0xa8865a, legC: 0x8a6a48, head: 0xa8865a, headL: 3, extra: (v, x0, y0) => { v.ell(x0 + 2.5, y0 + 2, 11, 1.8, 1.6, 2, 0x8a6a48); v.ell(x0 + 7, y0 + 2, 11, 1.8, 1.6, 2, 0x8a6a48); } }));
+def('ovoo', { N: 16, col: 4 }, () => {
+  const v = new Vox(14, 14, 24), st = speck([[0x7a756c, 3], [0x8e897e, 4], [0xa49e92, 2]], 660);
+  v.cyl(7, 7, 0, 8, t => 6 - t * 4, st); v.box(6, 6, 6, 8, 8, 22, 0x7a5a3a);
+  for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, z = 18 - k % 3; v.line(7, 7, z + 2, 7 + Math.cos(a) * 5, 7 + Math.sin(a) * 5, z - 4, k % 2 ? 0x2c8ad8 : 0x5ab4f2, 3); }
+  return v;
+});
+def('uaz', { N: 48, col: [10, 6] }, () => { const v = new Vox(20, 11, 12); v.box(1, 1, 2, 20, 10, 10, (x, y, z) => z > 8 ? 0x4a5a44 : 0x5a6a50); v.box(15, 1, 6, 18, 10, 9, 0x3b5578); v.box(5, 0, 6, 13, 1, 8, 0x3b5578); v.box(5, 10, 6, 13, 11, 8, 0x3b5578); for (const x of [3, 15]) for (const y of [0, 9]) v.box(x, y, 0, x + 4, y + 2, 4, 0x16161b); v.set(19, 2, 5, 0xfff2b0, 2); v.set(19, 8, 5, 0xfff2b0, 2); return v; });
+def('larch_g', { N: 16, col: 2, grain: 0.05 }, () => vConifer({ r: 4, h: 27, th: 4, tiers: 5, c: [0x4f7a3a, 0x628c44, 0x7aa050], trunk: 0x6a4a34, seed: 663 }));
+// ===== India =====
+def('silveroak', { N: 16, col: 1.4 }, () => { const v = new Vox(12, 12, 34); v.cyl(6, 6, 0, 26, 0.9, 0x6a5a4a); v.ell(6, 6, 27, 3.5, 3.5, 6, leaf(0x4a6a3a, 0x5f7e46, 0x7a9a58, 670)); return v; });
+def('truck_in', { N: 48, col: [12, 6] }, () => {
+  const v = new Vox(26, 12, 14), C = [0xf08a2c, 0xd9372e, 0x2bb673, 0xf2c230, 0x2c5fb8];
+  v.box(18, 1, 2, 26, 11, 10, 0xf08a2c); v.box(23, 2, 6, 25, 10, 9, 0x3b5578); v.box(18, 1, 10, 26, 11, 12, (x) => C[x % 5]); // painted cab and crown
+  v.box(1, 1, 2, 18, 11, 11, (x, y, z) => (y === 1 || y === 10) ? C[(x + z) % 5] : 0xd8c8a0); // the painted tailboard and sides
+  v.box(1, 1, 11, 18, 11, 12, 0x4a7a3a); // tarp
+  for (const x of [3, 19]) for (const y of [0, 10]) v.box(x, y, 0, x + 4, y + 2, 4, 0x16161b);
+  return v;
+});
+def('tuktuk', { N: 32, col: 2.5, knock: true }, () => { const v = new Vox(10, 7, 9); v.box(1, 1, 1, 9, 6, 5, 0x2bb673); v.box(1, 1, 5, 7, 6, 8, (x, y, z) => z === 7 ? 0xf2c230 : (x > 4 ? 0x3b5578 : 0x1d1d24)); v.box(1, 1, 8, 8, 6, 9, 0xf2c230); v.box(7, 2, 0, 9, 5, 2, 0x16161b); for (const y of [0, 5]) v.box(1, y, 0, 3, y + 2, 2, 0x16161b); return v; });
+def('zebu', { N: 32, col: 4 }, () => vQuad({ L: 10, W: 5, leg: 4, h: 9, neck: 1, lean: 0.3, body: 0xece6da, legC: 0xd8d0c0, head: 0xe4ddd0, headL: 3, headH: 3, extra: (v, x0, y0, hx, hz) => { v.ell(x0 + 8, y0 + 2.5, 9, 1.6, 1.6, 1.6, 0xd8d0c0); v.set(hx, y0, hz + 3, 0x5a4a3a); v.set(hx, y0 + 4, hz + 3, 0x5a4a3a); } }));
+def('gopuram', { N: 48, col: [12, 9], grain: 0.04 }, () => {
+  const v = new Vox(28, 22, 44), C = [0xe07a3a, 0x3a9ad8, 0xf2c230, 0xd94a6a, 0x4ab47a, 0xf2efe6];
+  for (let t = 0; t < 9; t++) { const z0 = 6 + t * 4, m = t * 1.3; v.box(1 + m, 1 + m * 0.7, z0, 27 - m, 21 - m * 0.7, z0 + 4, (x, y, z) => (z === z0 + 3) ? 0xf2efe6 : (x % 3 === 0 ? C[(x + t) % 6] : C[(t + 2) % 6])); }
+  v.box(1, 1, 0, 27, 21, 6, 0xd8c8a8); v.box(11, 20, 0, 17, 21, 5, 0x3a2a20); // gateway
+  v.box(9, 8, 42, 19, 14, 44, 0xf2c230); for (const x of [10, 13, 16]) v.box(x, 10, 44 - 1, x + 2, 12, 44, 0xd9b451);
+  return v;
+});
+def('house_in0', { N: 96, col: [9, 7], night: true }, (n) => vHouse({ w: 16, d: 12, wallH: 7, roof: 'flat', wall: 0xf2a8b8, roofC: 0xe6d8c8, door: 0x2c6bb3, shutter: 0x2bb673, seed: 675 }, n));
+def('house_in1', { N: 96, col: [9, 7], night: true }, (n) => vHouse({ w: 16, d: 12, wallH: 7, roof: 'flat', wall: 0x7ac8e0, roofC: 0xe6d8c8, door: 0xf08a2c, shutter: 0xf2c230, seed: 676 }, n));
+def('shrine', { N: 32, col: 2 }, () => { const v = new Vox(8, 8, 11); v.box(1, 1, 0, 7, 7, 2, 0xd8c8a8); v.box(2, 2, 2, 6, 6, 7, 0xf2efe6); v.box(3, 6, 2, 5, 7, 5, 0xd9372e); v.cyl(4, 4, 7, 11, t => 2.6 - t * 2.4, 0xf08a2c); v.set(3, 7, 1, 0xf2c230); v.set(5, 7, 1, 0xf2c230); return v; });
+// ===== Mexico =====
+def('nopal', { N: 16, col: 2 }, () => { const v = new Vox(14, 14, 12), rnd = mulberry32(680); const pad = (x, y, z, a) => v.ell(x, y, z, 2.4 * Math.abs(Math.cos(a)) + 0.8, 2.4 * Math.abs(Math.sin(a)) + 0.8, 2.6, (xx, yy, zz) => hashf(xx, yy, zz) < 0.08 ? 0xe8d070 : 0x5a9a4a); pad(7, 7, 2, 0); for (let k = 0; k < 5; k++) { const a = rnd() * TAU; pad(7 + Math.cos(a) * 3, 7 + Math.sin(a) * 3, 6 + rnd() * 3, a); } v.set(7, 7, 11, 0xd9372e); return v; });
+const MX_COLS = [[0xf2a8b8, 0x2c6bb3], [0xf2c230, 0xd9372e], [0x3a9ad8, 0xf2efe6], [0xf08a2c, 0x2bb673], [0x8ad86a, 0xd94a6a]];
+MX_COLS.forEach((c, i) => def('house_mx' + i, { N: 96, col: [9, 7], night: true }, (n) => vHouse({ w: 15 + (i % 2) * 3, d: 12, wallH: 8, roof: 'flat', cren: i % 2, wall: c[0], roofC: shadeCol(c[0], 0.9), door: c[1], shutter: c[1], seed: 682 + i }, n)));
+def('church_mx', { N: 96, col: [9, 14], night: true }, (n) => {
+  const v = new Vox(20, 30, 32), Y = 0xf2c230, T = 0xe8dcc4;
+  v.box(3, 4, 0, 17, 28, 12, Y); v.box(4, 5, 12, 16, 27, 13, 0xd8a830);
+  v.ell(10, 12, 13, 5, 5, 6, (x, y, z) => (x + z) % 3 ? 0xd9683b : 0x3a9ad8); v.box(9, 11, 19, 11, 13, 22, T); v.set(10, 12, 23, 0xd9b451);
+  for (const x of [1, 15]) { v.box(x, 24, 0, x + 4, 30, 22, (xx, yy, z) => z > 16 && z < 20 && (xx === x + 2 || yy === 27) ? 0x2a2a30 : Y); v.box(x + 1, 25, 22, x + 3, 29, 25, T); v.set(x + 2, 27, 26, 0xd9b451); }
+  v.box(8, 29, 0, 12, 30, 7, 0x6a3a20); if (n) for (const x of [6, 13]) v.set(x, 29, 9, 0xffd77a, 2);
+  return v;
+});
+def('vocho', { N: 48, col: [7, 4] }, () => { const v = new Vox(14, 8, 8); v.box(1, 1, 1, 13, 7, 4, 0x2bb673); v.del(1, 1, 3); v.del(1, 6, 3); v.del(12, 1, 3); v.del(12, 6, 3); v.box(4, 1, 4, 10, 7, 6, (x, y, z) => z === 5 ? 0xf2efe6 : 0x3b5578); v.box(5, 2, 6, 9, 6, 7, 0xf2efe6); for (const x of [2, 9]) for (const y of [0, 6]) v.box(x, y, 0, x + 3, y + 2, 2, 0x16161b); return v; });
+def('mesquite', { N: 16, col: 1.6 }, () => { const v = vAcacia({ r: 6, h: 12, c: [0x5a6a3a, 0x6f7e46, 0x86925a], seed: 690 }); return v; });
+FLAGS.nl = [[0xd0362e, 0xf5f5f5, 0x2456a9], 0]; FLAGS.ca = [[0xd0362e, 0xf5f5f5, 0xd0362e], 1]; FLAGS.gr = [[0x2456a9, 0xf5f5f5, 0x2456a9], 0];
+FLAGS.au = [[0x1d2f6f], 0, 0xf5f5f5]; FLAGS.mn = [[0xd0362e, 0x2456a9, 0xd0362e], 1]; FLAGS.in = [[0xf08a2c, 0xf5f5f5, 0x2f9b4f], 0, 0x2456a9]; FLAGS.mx = [[0x2f9b4f, 0xf5f5f5, 0xd0362e], 1];
+for (const k of ['nl', 'ca', 'gr', 'au', 'mn', 'in', 'mx']) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
+
 // ==== 20_tracks.js ====
 // ---------- surfaces ----------
 // lat: sideways grip, trac: traction under power, drag: rolling resistance, bump: shake
@@ -1924,7 +2167,28 @@ const STAGE_SCRIPTS = {
  "id3": "s132 j l63,41 s30 l64,93 r79,117 s142 r30,115 s138 j r76,45 l73,80 l40,242 l50,207 r76,129 s158 r95,51 s140 j s40 v220 s220 l95,47 r89,123 l65,77 r87,108 s143 j l70,123 r30,57 l54,226 s55 mcandi,l,120 s30 msplit_gate,l,24 r60,222 l43,184 l99,56 s80 c l56,86 s156 l53,69 r94,125 r96,123 l89,69 r51,108 s29 r107,128 s91 tsand w56 l105,111 r99,103 s42 l45,292 s17 l53,323 r95,69 r50,247 l26,137 s90 r32,90 l81,40 l67,82 s77 mvolcano_a,r,140 l57,175 r87,78 s148 s40 x110 j l61,133 r22,311 s151 c r52,82 s46 l63,68 s55 l34,103 r74,69 r65,138 l65,61 l47,67 r37,62 s72 r52,123 s147 j tdirt w48 r50,73 l107,121 r90,53 l54,78 s55 r67,55 l52,85 l56,50 r61,83 r30,59 l61,78 s47 l104,130 s22 r58,46 s82 r38,209 s133 l55,46 r72,106 s129 j l95,72 s27 r75,107 s96 r31,76 s27 l81,67 r87,53 l91,69 r75,87",
  "cl1": "s259 j l45,222 s99 r101,93 s119 tsalt w64 r70,251 s110 l35,243 s158 l50,142 s297 j r25,269 s225 r47,55 r61,56 l24,139 s177 c j r34,250 l25,146 s150 mvolcano_snow,l,170 r39,98 l45,298 s159 j r36,334 s235 tdirt w52 r20,114 r47,331 l40,266 s49 s40 x110 tsalt w64 l41,162 l42,302 r69,239 s263 c j r43,214 r67,101 s117 r22,311 s248 l103,82 s180 j l45,75 r32,325 s133 tdirt w52 r75,221 s211 r54,119 s193 j r39,314",
  "cl2": "s23 l66,64 r27,223 l25,226 r81,41 r25,209 s147 l64,60 s168 r90,129 l31,312 s109 l27,322 l54,45 s31 l50,309 r27,244 r20,238 s120 r59,307 s82 s40 v220 s220 l26,166 r54,88 r56,200 l53,116 l34,193 s128 c l100,59 s50 r57,75 r45,226 l53,44 r17,309 s165 l41,122 r44,198 s140 s110 g s196 l69,41 s43 r92,62 l84,49 s99 r47,119 s50 r65,89 s156 l84,78 r88,48 r89,136 s18 mmesa,l,140 l37,65 l39,91 r37,250 s85 c tsand w54 l52,94 l71,92 r107,90 r101,124 l61,102 l22,288 l41,90 l36,310 s74 tdirt w52 l36,161 s128 r49,96 l91,114 l42,127 r33,64 r91,69 s50 mkopje,r,90 l17,168 r43,324 l71,44 s160 l37,307 r106,132 s91 s40 x110 l36,208 s71 l72,46 l60,282 s133 r25,157",
- "cl3": "l16,226 s102 r66,55 l64,103 r46,98 s88 r33,163 s25 l53,222 l32,63 r44,82 l45,55 r90,114 r98,120 s95 s40 v220 s220 j r20,205 s25 r47,131 l60,164 l47,241 l57,152 l63,56 l56,118 r95,50 l20,177 r84,70 s98 mvolcano_snow,r,170 l53,307 l86,48 r95,131 l19,197 s144 l82,58 r68,69 s128 c l95,74 r59,173 r93,52 s75 tsalt w60 l62,76 l79,70 s161 j r47,163 s27 r17,255 s67 s40 x110 l51,68 l55,177 r39,60 l52,63 r85,68 r79,61 s52 tdirt w52 l32,260 s96 l17,153 r44,137 l58,242 l36,228 r78,58 s142 mdome0,l,70 s24 mdome1,l,110 s20 mdome1,l,60 l42,110 s63 r57,40 s41 l52,43 s146 j r66,47 r16,326 s150 l63,117 l47,54 l44,67 s42 l31,192 r66,118 r64,40 s107 c r88,108 s26 l61,81 l60,77 r26,305 s55 l89,41 s160 mdish,r,60 s28 mdish,r,100 s28 mdish,r,60 s28 mdish,r,90 j r110,101 l75,88 l58,79 r30,311 s58 r76,75 r47,118 s167 l50,88 s48 r80,62 l72,57 s137 j r39,73 l16,238 r95,102 l45,123 l70,43 r105,91 s57 s40 x140 l27,90 l60,218 s45 r110,97 l96,72 l37,49 r43,215 r109,70 s45"
+ "cl3": "l16,226 s102 r66,55 l64,103 r46,98 s88 r33,163 s25 l53,222 l32,63 r44,82 l45,55 r90,114 r98,120 s95 s40 v220 s220 j r20,205 s25 r47,131 l60,164 l47,241 l57,152 l63,56 l56,118 r95,50 l20,177 r84,70 s98 mvolcano_snow,r,170 l53,307 l86,48 r95,131 l19,197 s144 l82,58 r68,69 s128 c l95,74 r59,173 r93,52 s75 tsalt w60 l62,76 l79,70 s161 j r47,163 s27 r17,255 s67 s40 x110 l51,68 l55,177 r39,60 l52,63 r85,68 r79,61 s52 tdirt w52 l32,260 s96 l17,153 r44,137 l58,242 l36,228 r78,58 s142 mdome0,l,70 s24 mdome1,l,110 s20 mdome1,l,60 l42,110 s63 r57,40 s41 l52,43 s146 j r66,47 r16,326 s150 l63,117 l47,54 l44,67 s42 l31,192 r66,118 r64,40 s107 c r88,108 s26 l61,81 l60,77 r26,305 s55 l89,41 s160 mdish,r,60 s28 mdish,r,100 s28 mdish,r,60 s28 mdish,r,90 j r110,101 l75,88 l58,79 r30,311 s58 r76,75 r47,118 s167 l50,88 s48 r80,62 l72,57 s137 j r39,73 l16,238 r95,102 l45,123 l70,43 r105,91 s57 s40 x140 l27,90 l60,218 s45 r110,97 l96,72 l37,49 r43,215 r109,70 s45",
+ "nl1": "l72,72 s206 j l65,66 s112 r58,169 l18,305 r26,151 s147 r69,205 s206 l20,259 s253 mwindmill_a,l,70 r56,277 s197 c r50,94 l56,332 l55,254 r41,113 r88,56 r38,88 l35,324 l86,90 r37,81 l75,152 s113 s40 x110 l20,228 l59,224 l42,213 s253 c j r26,206 r46,221 l41,259 r71,164 s218 mwindmill_a,r,60 s40 mwindmill_a,r,110 l73,238 l64,171 l16,218 r68,323 s295 l41,60 l73,295 r75,274",
+ "nl2": "r69,136 s121 l67,138 s140 l96,58 r99,44 r72,122 l59,107 l107,129 r31,113 s165 s40 x110 r21,308 l40,81 r48,82 r41,70 s70 l87,81 r49,117 l58,51 s54 r28,240 s100 r28,211 l86,109 r35,133 s69 s60 b s70 r76,136 s166 c l92,65 r44,163 s79 r94,68 s65 l58,208 s130 s40 v240 s240 l102,140 l38,79 r38,59 r34,96 r75,82 r40,63 s142 l62,62 s96 r87,112 l39,70 l38,53 s112 s60 b s70 r39,68 s133 l82,101 s41 l38,127 r87,87 s152 c r60,297 s74 mwindmill_a,l,60 l44,153 l77,87 r45,307 r88,121 l88,67 s139 s60 b s70 r55,246 l39,79 l88,112 s73 r17,215 l21,182 r44,44 s28 r43,92 s126 r47,92 l43,210 l76,84 r51,101 r48,107 s21 l108,79 s38 r60,253",
+ "nl3": "s137 r95,63 l60,62 s114 l48,46 l61,72 l64,52 s95 r25,156 s84 r107,94 s122 l59,129 s90 r83,45 r42,138 r88,77 l95,59 s84 l36,157 l43,49 r83,70 s74 s40 v220 s220 l92,115 r87,133 s162 l81,131 r60,111 s74 l32,267 l26,71 r50,42 s170 c r48,51 l92,119 r34,58 r78,42 r49,116 l82,89 l68,89 r49,185 l38,131 r104,84 s95 mwindmill_a,r,60 s24 mwindmill_a,r,120 s24 mwindmill_a,r,60 l33,57 r52,87 s65 l53,116 l47,84 r75,115 l51,49 r89,78 s149 l16,194 l72,138 s138 s60 b s70 l25,173 r31,64 r82,72 s161 l58,158 l45,303 r58,106 s119 r52,74 r44,44 l67,102 s161 r55,114 l60,64 l81,57 s155 r62,67 s130 c r57,288 s133 s40 v240 s240 l49,84 l27,264 r55,53 r72,70 s57 l71,93 l26,311 l43,242 l71,79 r35,118 r44,48 s21 l30,325 r23,291 r107,98 s160 r85,57 s99 s40 x140 l15,231 l43,179 l51,126 r52,321 r104,108 s109 l70,104 s89 l110,96 s53 l26,241",
+ "ca1": "l46,43 l92,120 s61 r35,82 r42,40 r96,67 s169 j l65,65 r33,65 r92,53 s122 l63,126 l40,104 l60,91 r29,138 s70 l95,137 r15,241 s87 r17,301 r16,267 l85,46 r49,50 r34,128 r32,50 r38,48 r40,111 s49 mtotem,l,30 l53,232 r28,77 r36,70 s115 c l44,99 s85 r59,136 s87 l98,95 s56 r38,111 s164 j l40,184 s120 r34,89 s90 s40 x110 r47,291 l23,260 l31,61 s67 l37,40 l23,161 r51,185 r94,109 l59,301 s149 j r19,264 r55,97 r33,61 s116 c l83,51 l101,137 r31,254 r59,84 s126 l92,47 s65 r29,300 r43,45 r35,64 l91,67 r108,80 s59 l73,82 l52,79 s32 r73,49 r62,45 l105,79 r18,213 s111 r45,118 l67,87 s139 j l69,56 s63 r54,135 r55,101",
+ "ca2": "r21,325 l42,122 s123 r88,58 s23 l106,92 s65 r93,76 r95,91 l99,79 s159 s40 x110 l29,125 s65 l37,233 s38 r33,87 r31,279 l37,279 s29 r67,44 s96 s70 f s80 l43,87 l20,158 r40,61 l82,58 r74,126 l77,45 l29,276 s168 r91,117 s152 c l30,224 s103 l62,69 r93,51 s156 s40 v200 s200 l26,112 l49,105 l57,45 s92 r19,326 s31 r78,68 r102,85 s109 l102,90 s79 r76,91 s34 l88,134 l60,123 r75,105 r36,40 s54 l45,42 s34 l91,56 l23,208 r56,65 s110 s70 f s80 r63,83 s79 r37,112 s164 c r56,84 s24 l54,72 s124 r57,63 l108,84 s48 l101,108 r46,272 s100 r26,275 r25,139 l20,326 s152 s70 f s80 l44,62 s112 r52,76 l75,139 r37,297 s39 r31,266 s93 r43,326 r53,183 l36,98 s150 r35,208 s61 l48,120",
+ "ca3": "l47,93 r87,39 s55 r52,98 r29,273 s81 l65,52 s52 l43,45 s90 r40,49 l63,47 l89,75 s124 j r173,43 s129 l178,43 s79 r118,77 l93,112 l31,65 s22 r82,113 r68,79 r68,113 r33,241 l55,59 l47,99 s84 s40 v200 s200 j l40,54 r86,77 s72 l167,41 s73 r168,41 s134 l165,41 s108 c r174,41 s117 j l93,74 s59 l79,55 s20 r78,51 l33,202 r100,80 l93,61 r39,178 l42,41 s78 s60 b s70 l22,264 l94,80 s118 r168,42 s75 l172,42 s135 j r141,84 s85 r75,121 l48,98 l58,94 r70,59 s38 s40 x140 l22,206 r38,234 r46,55 s43 l78,61 l85,66 s81 r171,45 s130 c l171,45 s118 j r170,45 s74 l171,45 s125 r87,74 s51 r40,124 s84 l45,47 s100 mtotem,r,34 r31,246 s65 l44,60 s63 r34,78 s43 l34,285 l64,46 r40,59 s84 r38,51 s108 r36,53 s45 l75,108 l92,73 s108 r170,42 s124 j l166,42 s108 r177,42 s83 l55,67 r64,93 s54 r75,39 s33 r28,261 l41,46 l38,39",
+ "gr1": "l63,55 r61,66 s65 l29,71 r72,70 r73,59 s48 l80,70 l64,137 r60,182 s127 l81,119 r61,106 l22,295 r38,235 l59,49 r59,103 s159 j r42,59 l47,207 l86,62 s151 l97,42 r62,67 r39,56 s59 r60,68 s82 l84,105 s74 c s40 v220 s220 j r73,137 l89,41 s125 r67,80 s136 r39,67 r57,282 l21,228 l97,123 r41,58 s76 l65,95 r63,110 r92,50 s122 l64,41 s144 l36,78 r37,70 s33 s40 x110 r98,137 s167 j l65,48 l61,42 r46,197 s69 c l40,70 l94,84 s149 l27,298 r53,96 r107,89 l100,97 s16 r63,57 l33,202 s135 r73,129 r46,166 l97,130 l16,287 r71,61 s51 l89,134 s107 r90,64 l96,66 s164 j r26,109 s91 r76,66",
+ "gr2": "s60 l37,114 s73 l84,53 s93 r63,78 s28 r68,53 l94,72 r27,218 r60,61 s47 r98,103 l85,118 l53,100 l88,59 s115 r169,41 s76 l168,41 s126 r139,69 s66 r50,48 s100 l92,73 r51,58 l98,114 r94,53 s61 l53,60 r69,103 l32,112 l53,55 s86 c r56,39 r31,70 r93,55 s95 l174,43 s98 r168,43 s131 l171,43 s94 r174,43 s131 mruins,l,80 l89,66 s62 s40 x140 r19,189 r46,65 l35,95 l39,46 r92,102 l50,39 l71,67 s41 r83,60 r41,60 l56,53 s95 l54,41 r37,105 l85,57 s114 r169,43 s120 l178,43 s118 r73,57 s42 l75,94 s41 c r39,232 s33 r56,60 s38 l25,318 l46,69 r92,46 s94 s40 v200 s200 l83,76 s33 r78,49 s105 r86,51 l60,119 l95,67 s104 r178,43 s107 l167,43 s128 r169,43 s116 l168,43 s108 r40,80 l40,97 s21 r49,60 s87 l91,38 l55,124 r17,279 s32 r53,56",
+ "gr3": "s93 r77,41 l41,128 s170 l98,97 s30 r52,151 r110,137 l93,52 l38,93 s84 r47,41 s49 l61,133 r55,65 l57,97 r85,43 s108 l29,315 s76 r35,90 l31,213 r45,289 l55,120 s85 s40 v220 s220 r74,105 l42,80 l66,111 s148 l20,228 r52,174 s120 r41,174 s44 l88,46 s72 c l50,210 s93 r52,70 s86 l28,86 s18 r31,82 r110,115 s47 l57,260 s94 s110 g s196 l68,44 s96 r44,290 r90,70 l108,121 s76 r50,61 s29 l77,118 r25,108 s84 r91,52 s51 l70,52 s168 l29,179 r101,76 s132 l102,125 s113 mruins,r,90 r60,140 l50,259 r62,125 l65,58 r92,83 s156 c l40,45 l84,65 s166 r30,124 l94,127 r26,111 s127 r46,323 l57,107 r54,205 s75 r32,76 r40,66 l89,58 s46 s40 x110 l78,104 r64,73 r42,183 r47,65 r76,73 s145 l52,115 s143 l99,51 r60,73 s143 r80,129 s149 l42,267 r44,232 l83,45 r87,70",
+ "au1": "s120 r71,191 s242 j l63,243 s261 r23,170 s97 r61,129 s118 l19,114 s43 r50,113 s191 j r30,277 l51,262 s222 mwindpump_a,l,40 l60,200 l23,260 s105 c r88,71 s178 j r62,247 s216 r45,264 s111 r27,186 r89,82 l24,305 s214 s40 x110 j l68,248 s243 l67,340 s268 c j r103,59 l88,87 l65,91 s109 l44,154 l29,291 r70,316 l37,81 r21,288 s130 l56,155 r24,229 s218 r72,115 s96 r39,142 s41 r34,145 r54,267 r45,183 l70,235",
+ "au2": "r67,67 l82,72 l33,60 s42 r26,178 r65,109 s24 l59,259 s164 j r103,112 l58,70 r81,40 r31,48 l93,56 l92,105 s23 s40 x110 l37,79 r48,225 r79,69 l32,164 s160 r74,55 s160 l88,68 r90,128 r51,108 s131 l70,99 l86,63 s136 r95,78 s18 c l67,104 l81,44 s107 s70 f s80 r34,91 r101,129 s42 l41,314 s20 r96,133 s130 l57,46 l24,215 s127 r28,275 r103,128 l83,82 s126 l74,63 s120 r38,99 s138 s40 v200 s200 j l21,178 r28,311 l50,243 s87 c l43,121 s94 r45,45 l48,175 r65,73 s49 l18,283 s133 r71,90 s116 tsand w56 l50,183 s169 r59,295 s139 r54,199 s139 tdirt w52 l53,126 s27 r35,62 s100 r88,40 r19,286 s66 l49,178 s39 l94,69 l41,138 r48,308 r54,80 s50 l95,119",
+ "au3": "l50,88 s103 r52,261 s65 l89,60 r93,132 s37 l57,48 l70,80 r98,42 s129 l84,105 s68 r59,301 s56 l93,124 r53,106 s37 r21,309 r82,117 l68,48 r23,213 r52,267 s141 j s40 v200 s200 l90,46 s44 r72,55 r96,97 s55 l29,126 s23 c l44,134 l69,45 r26,89 l56,127 r43,270 r46,243 r30,43 s130 r63,91 l30,41 l60,224 s165 j r32,274 l21,225 l63,103 s161 l81,42 r84,85 r88,122 l63,49 s158 j r106,78 s159 muluru,l,160 s40 x140 r35,68 l105,132 l27,152 l43,124 r43,301 s151 j l66,114 r36,44 s119 r27,259 s57 l27,89 s105 c l79,83 r64,43 r76,42 r26,325 l65,88 r55,303 r44,126 s127 l98,99 s65 l67,124 s70 r43,139 l41,280 s162 mwindpump_a,r,40 r109,131 l56,51 s117 l62,64 r42,80 r47,107 l95,86 r41,135 r89,103 r60,69 l96,122 s78 l98,67 r36,175 s48 r108,110 l59,53",
+ "mn1": "l63,220 l33,323 s222 j l42,147 r91,83 l26,239 s44 l38,276 r66,274 s174 j l71,88 s163 j l109,65 s212 j r17,252 s126 movoo,l,40 r38,115 r21,191 l49,81 l46,298 r22,169 r45,148 s267 c j l43,242 l66,134 s111 r69,243 s71 s40 x110 l38,230 r74,197 r17,334 l74,149 r26,333 r65,145 s292 j l50,235 r53,100 r68,304 s46 c r20,294 s105 r49,76 s300 movoo,r,40 j l46,130 s78 l30,172 s272 j l40,182 s86 r71,170 l37,200 s73 r94,91 s51 r96,94 l63,173 s151 j l66,105 r71,146 l63,99",
+ "mn2": "s113 r67,120 l17,225 s56 r17,198 s163 j l50,160 l40,109 r29,267 l102,121 s111 s40 x110 r61,105 r61,67 l109,116 r32,59 r53,52 l17,169 l71,104 s50 r81,133 l74,50 s76 r21,318 s21 l65,86 r34,93 s161 tsand w58 r44,69 s167 j r91,42 s45 l31,49 s141 c l30,155 s155 j r19,169 s146 r75,45 s83 l105,113 s149 j r74,99 s102 l34,109 s152 l81,52 r52,41 s170 j r33,88 l94,55 s150 tdirt w54 r80,75 s125 r40,42 l73,108 s92 r80,62 s65 s40 v200 s200 j l85,117 s101 l21,270 s49 c r99,54 r67,93 l93,70 s120 tsand w58 r102,101 s154 r64,66 l48,111 s16 l105,72 s75 l77,46 r72,64 r26,83 l73,50 s125 tdirt w54 r87,46 s75 l60,295 r40,206 l36,327 s112 r51,190 l55,308 r65,126 l107,88 r44,75",
+ "mn3": "s94 l47,56 r58,119 r25,81 s64 l56,151 s130 l40,252 s89 r18,214 s30 r81,123 l99,59 l110,125 s79 r38,125 l68,65 r86,70 s130 r27,173 r65,79 r33,183 s134 l96,49 r26,95 r96,46 s114 l34,55 s80 l78,70 s165 j r50,167 r90,138 s121 s70 f s80 c l91,79 s58 r83,115 l54,46 l20,284 r96,44 s87 r34,105 s61 l30,93 s130 l74,101 s53 s40 x140 l65,45 r64,92 l84,71 l36,125 s84 r65,50 r49,73 l27,225 s114 s40 v240 s240 l42,55 s59 l43,43 r73,66 l73,85 r42,233 l47,189 s139 r88,130 s42 l60,98 l76,123 r60,61 r98,59 s117 c l81,80 r77,46 s29 l32,204 s18 movoo,l,40 r93,41 l109,119 r57,94 l109,79 r46,65 s144 r35,140 s159 j l70,125 s144 r49,156 s103 l53,255 s161 r33,152 s158 s40 x140 j r25,287 r47,138 l97,126 s99 l74,66 r54,327 r30,61 s31 r15,227 r47,280",
+ "in1": "l44,90 l37,42 s35 l61,40 r55,111 s95 r35,300 s96 r65,41 l24,198 l37,67 l87,79 s113 r171,40 s77 l170,40 s93 r175,40 s88 l62,57 r51,47 s101 l48,90 l36,194 r70,43 s93 s40 x110 l46,67 s64 r69,50 s66 l39,177 s110 l66,46 r92,80 s107 c l177,44 s134 r174,44 s75 l177,44 s108 r174,44 s119 l52,66 s58 r19,216 s89 s40 v200 s200 l74,79 r27,259 r68,47 l21,183 l47,65 r42,80 r69,115 l35,44 r85,69 s108 l171,42 s117 r165,42 s82 l111,64 s90 c l89,108 r85,45 l32,64 s30 r69,39 s72 l90,59 s52 r69,45 r45,43 s48 l29,234 l82,123 l41,41 s92 r26,249 s21 r92,53 l40,228 r90,43 l67,73 s108 l39,40 s109 r78,123 l72,44 s67 l28,286 s59 r31,296 s99 r89,46 s62 l94,110",
+ "in2": "s63 l59,79 s78 r35,296 s53 r82,65 l78,139 r24,182 l15,221 s27 r53,116 l86,106 s103 l43,69 r76,71 s31 l87,124 s25 r48,67 s101 s70 f s80 r32,157 r58,108 l43,316 r25,186 s39 l47,80 s141 r82,69 s132 l29,93 l90,49 r59,126 r61,47 s128 c l65,59 s92 s40 v200 s200 l32,86 r39,117 l32,90 s165 r96,137 l40,108 s169 l82,63 s121 s70 f s80 r41,54 r73,40 s52 r36,66 l58,114 l19,294 l32,273 l61,107 r48,214 s30 r56,49 s91 s60 b s70 l28,317 l45,305 r45,62 l81,49 r29,235 s42 c r45,92 r101,109 l93,61 r17,305 l26,117 r94,44 l19,178 r29,118 s97 s70 f s80 l64,98 s42 l89,100 s84 r96,79 l52,69 s83 l43,135 r40,195 l35,325 r64,74 l28,76 l47,49 r56,48 l102,94 s73 s40 x110 r96,76 l42,82 l53,90 r94,55 s112 l103,94 r39,66 r32,67 r79,51 s51 l34,217 s94 l66,50",
+ "in3": "l34,92 s110 l90,62 r71,44 s164 j l67,94 r36,98 s101 l52,53 s48 r44,184 r52,66 s33 l44,121 s82 r60,168 l44,167 s114 r27,115 s80 l55,272 r40,243 r25,221 r110,122 l85,138 l25,164 r69,65 l97,115 s121 s40 v260 s260 mgopuram,l,60 r60,52 r43,60 s58 l73,102 r65,60 s25 c l53,283 s106 r46,53 s138 l37,51 l78,60 r31,222 r74,108 l26,118 l44,70 r40,306 l48,62 s65 l38,157 r36,95 r76,70 r64,122 s25 s40 x140 l48,248 l51,47 s27 r72,47 l43,172 s99 l60,248 s46 r72,82 s53 l67,59 r92,80 l76,131 s25 r37,99 s53 r80,93 s94 l85,47 s72 s40 c v220 s220 j l54,326 s56 r61,54 l57,229 r50,49 l44,261 s37 r75,69 l89,90 r22,305 s168 r57,102 s48 l41,54 l102,110 s125 r90,51 l105,140 r36,280 r36,163 s89 r53,46 l36,259 r91,110 s24 r37,129 l53,251 l50,54 s38 l56,94 r78,116",
+ "mx1": "r32,139 l26,172 s153 j r28,156 l15,233 s22 r78,130 l55,95 r30,63 r45,195 s62 l81,109 r33,71 s66 l62,94 r68,100 s112 r45,220 l75,90 l55,272 s31 l66,102 r56,63 s114 r80,72 s58 s40 x110 r54,100 s100 c l28,242 l110,75 l64,89 r51,292 s152 r95,67 s67 l110,91 r99,43 s30 l49,70 s67 r70,65 s170 j l53,301 s49 r28,318 l36,321 s95 s40 v200 s200 l96,77 r93,102 s158 c j l78,73 l27,298 l40,218 s38 r65,51 s42 r50,324 s151 r73,50 l64,109 r60,100 l43,139 s73 l109,122 s31 l95,71 r107,84 s65 r44,252 r54,276 s123 r33,49 s123 l50,49 r39,87 s127 l71,104",
+ "mx2": "r16,314 l70,79 l44,133 s67 l72,93 s88 r79,58 r53,44 r38,50 l107,100 s113 r46,205 s105 s40 x110 l38,137 s45 r49,58 s110 r77,131 r98,64 l93,74 s162 r31,73 s121 l54,271 l76,67 s78 s40 v280 s280 mchurch_mx,r,40 l59,308 s129 c r51,61 r66,47 l73,75 r84,83 s54 l38,226 r104,116 l20,223 l80,60 l51,150 s71 r95,69 l22,279 l50,246 s41 s40 x140 r42,98 l68,119 s33 r76,79 r32,126 l86,43 r36,135 s138 r57,82 l98,100 s131 r50,322 s68 s40 v260 s260 c l86,59 r50,67 r52,50 r39,250 l87,66 r85,50 l93,89 r42,70 l46,57 r94,140 l69,133 s135 r36,69 s18 l38,58 s35 r32,310 s155 l56,67 s117 r68,68 l98,99 r44,308 r70,102 l68,48 l33,291 r77,98 l51,98 s17 r34,64 s24 l34,53 r94,118",
+ "mx3": "s92 l31,121 r40,38 s47 l36,60 s64 r36,312 l19,244 r28,289 l31,231 l35,230 r66,92 l93,70 s77 r176,41 s102 l176,41 s82 r78,83 l58,64 l37,171 r85,106 r33,114 s67 l71,87 s91 r18,207 l33,71 l50,47 s71 s40 v200 s200 l59,57 s49 r49,115 s108 r71,122 s24 r81,51 l83,79 s55 r69,60 l47,92 s56 c r93,84 l30,247 l94,39 s50 r42,105 s50 r66,43 l88,68 s72 r165,42 s98 l165,42 s107 r40,59 s79 l64,88 l32,289 r36,53 r79,125 r80,116 l60,86 s108 s110 g s196 l65,120 r79,91 r35,312 l47,47 l98,103 r84,72 s95 l167,41 s83 r172,41 s135 l62,65 l50,43 r39,88 r92,54 s73 c l36,41 s28 l93,82 r53,94 l41,60 r78,49 l16,287 s69 l98,109 s96 r68,45 l16,318 s30 l49,72 s91 s40 x140 r32,116 r81,44 r69,48 l86,87 l17,308 l17,222 l42,62 r35,309 r88,82 s86 l76,45 r85,61 s106 l173,45 s78 r173,45 s106 l92,80 r82,49 s108 l40,60 s53 l68,120 l78,98 r53,122 r21,239 r61,45 l80,98"
 };
 
 // ==== 22_countries.js ====
@@ -2150,7 +2414,153 @@ const COUNTRIES = [
     stages: [
       { id: 'cl1', name: 'Salar Blanco', tod: 'day', weather: 'clear', blurb: 'Flat-out on the salt. The fastest road of the season.' },
       { id: 'cl2', name: 'Valle de la Luna', tod: 'sunset', weather: 'clear', blurb: 'Red canyons and a gorge, into the moon valley at sunset.' },
-      { id: 'cl3', name: 'Cielo Austral', tod: 'night', weather: 'clear', blurb: 'The last stage of all, under the Milky Way. Past the observatory.' },
+      { id: 'cl3', name: 'Cielo Austral', tod: 'night', weather: 'clear', blurb: 'Under the Milky Way. Past the observatory.' },
+    ],
+  },
+  {
+    id: 'nl', name: 'Netherlands', rally: 'Polder Rally', surf: 'tarmac', width: 44, blurb: 'Narrow dyke roads, canals, windmills and fields of tulips.',
+    theme: {
+      ground: [0x4f8a3a, 0x5a9a42, 0x66a84a, 0x74b454], ground2: [0x6a9a44, 0x78a84e, 0x86b458, 0x94c062], floor: [0x3f7a30, 0x4a8638, 0x56923f, 0x629e48],
+      patch: 0.5, tuft: 'grass', tuftC: [0x9acc6a, 0x3f7a30], hill: 0.18, field: 'tulip',
+      road: {},
+      water: [0x3a6a7a, 0x4a7e8e, 0x6a9aa8], shore: [0x5a8a3a, 0x7a9a5a], lake: 0.6, lakeScale: 300,
+      forest: { thr: 0.6, dens: 0.3, m: [['willow', 4], ['poplar', 4], ['oak0', 1.5], ['oak1', 1.5]] },
+      open: { dens: 0.05, m: [['willow', 3], ['poplar', 3], ['bale_white', 1.5], ['cow_nl', 0.6], ['windmill_a', 0.18]] },
+      side: { dens: 0.24, m: [['bollard', 4], ['poplar', 2], ['willow', 1], ['bike', 1], ['fence_white', 1]] },
+      village: { houses: [['house_nl0', 4], ['house_nl1', 4], ['farm_nl', 1.5], ['church', 0.5]], props: [['bike', 4], ['lamp', 2], ['bench', 1.5], ['parked1', 1], ['parked3', 1], ['hedge', 2]], fence: 'hedge' },
+      herd: [['cow_nl', 4], ['sheep_a', 2]], herdEvery: 110, campEvery: 380, rail: 'rail', kerbs: true,
+      camp: [['bike', 3], ['parked1', 1], ['gazebo1', 1]], floats: [['barge', 3], ['canoe', 1]], floatDens: 0.03, shoreBirds: 'swan',
+    },
+    stages: [
+      { id: 'nl1', name: 'Bollenvelden', tod: 'day', weather: 'clear', blurb: 'Flat-out along the bulb fields, three windmills to count.' },
+      { id: 'nl2', name: 'Grachtendijk', tod: 'day', weather: 'rain', blurb: 'Wet dyke-top tarmac. Three canal bridges and a village.' },
+      { id: 'nl3', name: 'Molenwaard', tod: 'sunset', weather: 'clear', blurb: 'Two villages and the windmill row at golden hour.' },
+    ],
+  },
+  {
+    id: 'ca', name: 'Canada', rally: 'Rally Yukon', surf: 'gravel', width: 48, blurb: 'Golden aspen, black spruce, lakes, bears, and the northern lights.',
+    theme: {
+      ground: [0x6a7a3a, 0x7a8a42, 0x8a964a, 0x9aa454], ground2: [0xb08a3a, 0xc09a42, 0xd0aa4e, 0xdcba5a], floor: [0x3a5a2c, 0x446634, 0x4e723a, 0x5a7e42],
+      patch: 0.55, tuft: 'grass', tuftC: [0xd8b84a, 0x4a6a2c], hill: 0.9,
+      road: { gravel: { c: [0x7a6e5e, 0x8a7e6c, 0x9a8e7a, 0xaa9e8a] } },
+      water: [0x1f4a6a, 0x2a5e82, 0x4a7e9e], shore: [0x6a6a5a, 0x8a8a76], lake: 0.66, lakeScale: 520,
+      forest: { thr: 0.42, dens: 0.6, m: [['spruce_ca', 5], ['aspen0', 4], ['aspen1', 3], ['maple0', 1.2], ['maple1', 1], ['birch0', 1]] },
+      open: { dens: 0.06, m: [['aspen0', 3], ['aspen1', 2], ['spruce_ca', 2], ['boulder0', 2], ['boulder1', 1], ['logs', 0.6]] },
+      side: { dens: 0.22, m: [['spruce_ca', 2], ['boulder0', 2], ['snowpole', 1], ['logs', 0.6]] },
+      village: { houses: [['cabin_log', 5], ['cabin_red', 1.5], ['church', 0.4]], props: [['woodpile', 3], ['logs', 2], ['parked4', 1.2], ['canoe', 1.5], ['mailbox', 1.5]], fence: 'rail_wood' },
+      herd: [['bear', 1], ['moose', 2]], herdEvery: 160, campEvery: 380, rail: 'rail_wood',
+      camp: [['tent', 2], ['campfire', 1], ['jeep', 1], ['parked4', 1]], floats: [['canoe', 8], ['floatplane', 1]], floatDens: 0.012, shoreBirds: 'swan', aurora: true,
+      cliff: [0x4a4a44, 0x5e5e56, 0x76766c, 0x4a6a2c],
+    },
+    stages: [
+      { id: 'ca1', name: 'Golden Aspen', tod: 'day', weather: 'clear', blurb: 'Autumn gravel through the aspens. Past the totem.' },
+      { id: 'ca2', name: 'Moose Lake', tod: 'day', weather: 'fog', blurb: 'Lake mist and three creek crossings.' },
+      { id: 'ca3', name: 'Northern Lights', tod: 'night', weather: 'clear', blurb: 'Hairpins under the aurora. Bears on the road.' },
+    ],
+  },
+  {
+    id: 'gr', name: 'Greece', rally: 'Acropolis Rally', surf: 'gravel', width: 46, blurb: 'Rocky white gravel, olive groves, blue domes and ruined temples.',
+    theme: {
+      ground: [0x7e8a4a, 0x8a9652, 0x96a25c, 0xa2ac66], ground2: [0xc8c4b0, 0xd4d0bc, 0xdedac8, 0xe8e4d4], floor: [0x6a7a40, 0x768648, 0x829250, 0x8e9e5a],
+      patch: 0.6, tuft: 'grass', tuftC: [0xd4cc8a, 0x6a7a44], hill: 1.0,
+      road: { gravel: { c: [0xb0a68e, 0xc0b69c, 0xd0c6ac, 0xdcd4bc] } },
+      water: [0x1f6a9a, 0x2a84b4, 0x5aaad0], shore: [0xd8ceb4, 0xb8b090], lake: 0.74, lakeScale: 600,
+      forest: { thr: 0.5, dens: 0.36, m: [['olive0', 5], ['olive1', 4], ['cypress0', 2], ['cypress1', 1.5], ['maquis', 3], ['stonepine', 1]] },
+      open: { dens: 0.08, m: [['maquis', 5], ['limerock0', 3], ['limerock1', 2], ['limerock2', 1], ['olive0', 1.5], ['cypress0', 1]] },
+      side: { dens: 0.26, m: [['limerock0', 4], ['maquis', 3], ['wall', 2], ['limerock1', 1]] },
+      village: { houses: [['house_gr0', 5], ['house_gr1', 4], ['chapel_gr', 0.9]], props: [['pots', 3], ['donkey', 1], ['scooter', 2], ['olive1', 1.5], ['bench', 1], ['parked1', 0.8]], fence: 'wall' },
+      herd: [['goat', 4], ['donkey', 1]], herdEvery: 120, campEvery: 380, rail: 'rail_stone',
+      camp: [['gazebo0', 1], ['parked1', 1], ['umbrella', 2]], floats: [['caique', 2]], floatDens: 0.02,
+      cliff: [0x8a8270, 0xa49a84, 0xc4bca4, 0x8a9058],
+    },
+    stages: [
+      { id: 'gr1', name: 'Elaiones', tod: 'day', weather: 'clear', blurb: 'Through the olive groves and a whitewashed village.' },
+      { id: 'gr2', name: 'Kalambaka', tod: 'sunset', weather: 'clear', blurb: 'Rock-strewn hairpins past the temple ruins.' },
+      { id: 'gr3', name: 'Akropolis', tod: 'day', weather: 'clear', blurb: 'The long one. A gorge, a temple and a lot of rocks.' },
+    ],
+  },
+  {
+    id: 'au', name: 'Australia', rally: 'Outback Rally', surf: 'dirt', width: 52, blurb: 'Red dirt, ghost gums, road trains and a very big rock.',
+    theme: {
+      ground: [0xb05a2c, 0xbe6834, 0xca763e, 0xd6864a], ground2: [0xb8a060, 0xc6ae6c, 0xd2bc7a, 0xdeca88], floor: [0x9a4e26, 0xa65a2e, 0xb26636, 0xbe723e],
+      patch: 0.62, tuft: 'ripple', tuftC: [0xd8c47a, 0x9a4e26], hill: 0.5,
+      road: { dirt: { c: [0x9a4220, 0xaa4e28, 0xba5c30, 0xc86a3a] }, sand: { c: [0xc8783e, 0xd4884a, 0xde9856, 0xe8a864] } },
+      water: [0x5a7a6a, 0x6a8e7a, 0x8aa892], shore: [0xc8a070, 0xb05a2c], lake: 0.8, lakeScale: 420,
+      forest: { thr: 0.6, dens: 0.24, m: [['ghostgum0', 4], ['ghostgum1', 3], ['spinifex', 5], ['drybush', 2]] },
+      open: { dens: 0.08, m: [['spinifex', 6], ['drybush', 3], ['ghostgum0', 1], ['termite', 2], ['redrock0', 1.5], ['redrock1', 1]] },
+      side: { dens: 0.24, m: [['spinifex', 4], ['redrock0', 2], ['snowpole', 1], ['termite', 1]] },
+      village: { houses: [['farm_au', 3], ['hut0', 1]], props: [['windpump_a', 1], ['parked4', 1.5], ['barrel', 2], ['ghostgum1', 1.5], ['roadtrain', 0.3], ['well', 0.5]], fence: 'fence' },
+      herd: [['roo_a', 4], ['emu', 2]], herdEvery: 90, campEvery: 340, rail: 'rail_wood',
+      camp: [['jeep', 2], ['tent', 1], ['campfire', 1], ['parked4', 1]],
+      cliff: [0x7a3a1c, 0x9a4a24, 0xb85a2c, 0xd8c47a],
+    },
+    stages: [
+      { id: 'au1', name: 'Red Centre', tod: 'day', weather: 'clear', blurb: 'Fast red dirt. Watch for kangaroos on the crests.' },
+      { id: 'au2', name: 'Dust Devil', tod: 'day', weather: 'sand', blurb: 'A dust storm, a creek bed and a run of soft sand.' },
+      { id: 'au3', name: 'Uluru', tod: 'sunset', weather: 'clear', blurb: 'Round the great rock as it turns to fire.' },
+    ],
+  },
+  {
+    id: 'mn', name: 'Mongolia', rally: 'Rally Steppe', surf: 'dirt', surfName: 'Steppe track', width: 56, blurb: 'Endless steppe, white gers, camels and the edge of the Gobi.',
+    theme: {
+      ground: [0x8a9a4a, 0x96a654, 0xa2b05e, 0xaeba6a], ground2: [0xc4ae76, 0xd0bc84, 0xdcc892, 0xe6d4a0], floor: [0x7a8a40, 0x86964a, 0x92a254, 0x9eae5e],
+      patch: 0.52, tuft: 'grass', tuftC: [0xc8d080, 0x6a7a38], hill: 0.75,
+      road: { dirt: { c: [0x7a6a4a, 0x8a7854, 0x9a865e, 0xa8946a] }, sand: { c: [0xc4a46a, 0xd0b276, 0xdcbe84, 0xe6ca92] } },
+      water: [0x3a6a8a, 0x4a7e9e, 0x6a9ab4], shore: [0x9aa060, 0xc4ae76], lake: 0.82, lakeScale: 560,
+      forest: { thr: 0.66, dens: 0.3, m: [['larch_g', 5], ['birch0', 1]] },
+      open: { dens: 0.025, m: [['boulder0', 3], ['boulder1', 1], ['drybush', 2], ['ovoo', 0.25], ['larch_g', 0.6]] },
+      side: { dens: 0.14, m: [['boulder0', 3], ['drybush', 2], ['snowpole', 1]] },
+      village: { houses: [['ger', 6], ['cabin_log', 0.6]], props: [['horse0', 1.5], ['horse1', 1.5], ['uaz', 1.5], ['camel2', 1], ['woodpile', 1], ['ovoo', 0.3]], fence: 'fence' },
+      herd: [['horse0', 3], ['horse2', 2], ['camel2', 2], ['sheep_a', 2], ['goat', 1]], herdEvery: 90, campEvery: 320, rail: 'rail_wood',
+      camp: [['ger', 1], ['uaz', 2], ['tent', 1], ['campfire', 1]], stars: true,
+      cliff: [0x6a5e48, 0x84765a, 0xa0926e, 0x8a9a4a],
+    },
+    stages: [
+      { id: 'mn1', name: 'Tal Nutag', tod: 'day', weather: 'clear', blurb: 'Wide open steppe. The fastest dirt there is.' },
+      { id: 'mn2', name: 'Gobi Edge', tod: 'day', weather: 'clear', blurb: 'Two runs of soft Gobi sand. Camels at the side.' },
+      { id: 'mn3', name: 'Naadam', tod: 'night', weather: 'clear', blurb: 'Past the festival camp and on under a sky full of stars.' },
+    ],
+  },
+  {
+    id: 'in', name: 'India', rally: 'Rally of the Ghats', surf: 'dirt', width: 46, blurb: 'Tea estates, mist, the monsoon and a temple tower of every colour.',
+    theme: {
+      ground: [0x3a7a3a, 0x448a42, 0x50964a, 0x5ca254], ground2: [0x9a5a34, 0xa8683c, 0xb67646, 0xc48450], floor: [0x2a6a30, 0x347638, 0x3e8240, 0x488e48],
+      patch: 0.5, tuft: 'grass', tuftC: [0x8ac868, 0x2a6a30], hill: 1.0, field: 'tea',
+      road: { dirt: { c: [0x8a4a2a, 0x9a5632, 0xaa643c, 0xb87246] } },
+      water: [0x4a6a5a, 0x5a7e6a, 0x7a9a84], shore: [0x6a8a3a, 0x9a5a34], lake: 0.72, lakeScale: 440,
+      forest: { thr: 0.48, dens: 0.48, m: [['silveroak', 5], ['jungle0', 2], ['palm0', 1], ['banana0', 1.5], ['fern_trop', 2]] },
+      open: { dens: 0.05, m: [['silveroak', 4], ['banana1', 1.5], ['fern_trop', 2], ['shrine', 0.3], ['palm1', 1]] },
+      side: { dens: 0.24, m: [['fern_trop', 3], ['silveroak', 1.5], ['rail', 1], ['pole_jp', 1], ['shrine', 0.2]] },
+      village: { houses: [['house_in0', 4], ['house_in1', 4], ['shrine', 1], ['warung', 1.5]], props: [['tuktuk', 3], ['truck_in', 1], ['zebu', 1.5], ['scooter', 3], ['pots', 2], ['palm1', 1.5]], fence: 'wall' },
+      herd: [['zebu', 4], ['goat', 2], ['macaque', 1.5]], herdEvery: 110, campEvery: 360, rail: 'rail',
+      camp: [['tuktuk', 2], ['truck_in', 1], ['gazebo1', 1], ['parked4', 1]],
+      cliff: [0x5a3a24, 0x7a4e30, 0x9a643e, 0x3a7a3a],
+    },
+    stages: [
+      { id: 'in1', name: 'Chai Bagh', tod: 'day', weather: 'fog', blurb: 'Hairpin ladders through the misty tea gardens.' },
+      { id: 'in2', name: 'Monsoon', tod: 'day', weather: 'rain', blurb: 'Three flooded crossings and a river bridge in the rain.' },
+      { id: 'in3', name: 'Gopuram', tod: 'sunset', weather: 'clear', blurb: 'Two busy villages and the great temple gate.' },
+    ],
+  },
+  {
+    id: 'mx', name: 'Mexico', rally: 'Rally Guanajuato', surf: 'gravel', surfName: 'Sierra gravel', width: 48, blurb: 'Painted towns, blue agave and high sierra gravel.',
+    theme: {
+      ground: [0x8a8a4a, 0x9a9654, 0xa8a45e, 0xb6b06a], ground2: [0xb08a5a, 0xbe9866, 0xcaa674, 0xd6b482], floor: [0x6a7a3a, 0x768644, 0x82924e, 0x8e9e58],
+      patch: 0.58, tuft: 'grass', tuftC: [0xd0c47a, 0x6a7a3a], hill: 0.95, field: 'agave',
+      road: { gravel: { c: [0x9a7a5a, 0xa88866, 0xb69672, 0xc4a480] } },
+      water: [0x3a7a8a, 0x4a8e9e, 0x6aaab8], shore: [0xb08a5a, 0x8a8a4a], lake: 0.8, lakeScale: 500,
+      forest: { thr: 0.56, dens: 0.3, m: [['mesquite', 4], ['nopal', 3], ['agave', 3], ['cardon0', 1], ['drybush', 2]] },
+      open: { dens: 0.07, m: [['nopal', 4], ['agave', 4], ['mesquite', 2], ['drybush', 3], ['redrock0', 1], ['cardon1', 0.6]] },
+      side: { dens: 0.24, m: [['agave', 3], ['nopal', 2], ['redrock0', 1.5], ['wall_sand', 1.5]] },
+      village: { houses: [['house_mx0', 3], ['house_mx1', 3], ['house_mx2', 3], ['house_mx3', 3], ['house_mx4', 3], ['church_mx', 0.8]], props: [['vocho', 3], ['pots', 2], ['lamp', 1.5], ['donkey', 1], ['umbrella', 1.5], ['nopal', 1]], fence: 'wall_sand' },
+      herd: [['goat', 3], ['donkey', 2], ['horse1', 1]], herdEvery: 120, campEvery: 360, rail: 'rail_wood',
+      camp: [['vocho', 2], ['gazebo0', 1], ['umbrella', 2], ['parked4', 1]],
+      cliff: [0x8a5a3a, 0xa86e48, 0xc48a5e, 0x8a8a4a],
+    },
+    stages: [
+      { id: 'mx1', name: 'Agave Azul', tod: 'day', weather: 'clear', blurb: 'Rows of blue agave and a colourful little town.' },
+      { id: 'mx2', name: 'Pueblo Mágico', tod: 'dusk', weather: 'clear', blurb: 'Two painted towns and the yellow church, lamps coming on.' },
+      { id: 'mx3', name: 'Sierra de Lobos', tod: 'day', weather: 'clear', blurb: 'High sierra hairpins and a deep gorge bridge.' },
     ],
   },
 ];
@@ -2174,7 +2584,7 @@ const TOD = {
 
 // ==== 23_pars.js ====
 // bot reference times, from tools/pars.js
-const PARS = {"id1":74.84,"id2":72.73,"id3":90.52,"cl1":49.86,"cl2":75.05,"cl3":94.66,"is1":46.38,"is2":75.49,"is3":86.18,"fr1":59.65,"fr2":68.29,"fr3":93.55,"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
+const PARS = {"nl1":40.43,"nl2":61.91,"nl3":76.27,"ca1":64.04,"ca2":77.09,"ca3":95.96,"gr1":69.51,"gr2":85.72,"gr3":91.63,"au1":56.81,"au2":77.05,"au3":88.61,"mn1":61.25,"mn2":75.84,"mn3":85.83,"in1":78.42,"in2":83.17,"in3":88.6,"mx1":66.68,"mx2":77.11,"mx3":97.32,"id1":74.84,"id2":72.73,"id3":90.52,"cl1":49.86,"cl2":75.05,"cl3":94.66,"is1":46.38,"is2":75.49,"is3":86.18,"fr1":59.65,"fr2":68.29,"fr3":93.55,"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03};
 
 // ==== 30_world.js ====
 // ---------- world: ground texture, water, scenery ----------
@@ -2333,6 +2743,22 @@ function renderChunk(W, cx, cy) {
           if (ux > 2 && uy > 2) col = (hp & 15) < 3 ? 0x7fba58 : ((hp >> 4) & 31) === 0 ? 0xcfe6ee : 0x6fa0a8;
           else col = 0x6a7a3a;
         }
+        else if (th.field === 'tulip') {
+          const hc = hash2(wx >> 7, wy >> 7, seed + 5), an = (hc & 1) * 1.5708;
+          const v = ((wx * Math.cos(an) + wy * Math.sin(an)) % 10 + 10) % 10;
+          const TUL = [0xe0303a, 0xf2c22a, 0xf28ab0, 0xf4f0ea, 0x8a4ac8, 0xf07a2a];
+          if (v < 6.5) col = (hp & 7) === 0 ? 0x4a7a34 : shadeCol(TUL[(hc >>> 3) % 6], (hp & 16) ? 1 : 0.88);
+          else col = (hp & 3) ? 0x7a6a4a : 0x5a8a3c;
+        } else if (th.field === 'tea') {
+          const hc = hash2(wx >> 8, wy >> 8, seed + 5), an = (hc & 3) * 0.5 + 0.3;
+          const v = ((wx * Math.cos(an) + wy * Math.sin(an)) % 8 + 8) % 8;
+          if (v < 5.6) col = (hp & 15) < 3 ? 0x5aa046 : (hp & 15) < 6 ? 0x2a6428 : 0x3a7e32;
+          else col = 0x8a5434;
+        } else if (th.field === 'agave') {
+          const ux = ((wx % 13) + 13) % 13 - 6, uy = ((wy % 13) + 13) % 13 - 6, d = ux * ux + uy * uy;
+          if (d < 20 && ((ux === 0 || uy === 0 || ux === uy || ux === -uy) || d < 4)) col = (hp & 3) ? 0x6aa494 : 0x88bcae;
+          else col = (hp & 7) ? 0xb08a5a : 0x9a7a4e;
+        }
       } else if (tuft === 'grass' || tuft === 'petal') {
         const hc = hash2(wx >> 3, wy >> 3, seed + 9);
         if ((hc & 7) < 5) {
@@ -2485,7 +2911,11 @@ function placeScenery(W) {
   const occ = new Map();
   const mIdx = (name) => {
     let i = W.modelIdx[name];
-    if (i === undefined) { i = W.models.length; W.models.push(getModel(name, W.night)); W.modelIdx[name] = i; }
+    if (i === undefined) {
+      i = W.models.length; W.models.push(getModel(name, W.night)); W.modelIdx[name] = i;
+      const nb = /_a$/.test(name) ? name.replace(/_a$/, '_b') : null;
+      if (nb && MODEL_DEFS[nb] && W.modelIdx[nb] === undefined) { W.modelIdx[nb] = W.models.length; W.models.push(getModel(nb, W.night)); }
+    }
     return i;
   };
   const free = (x, y, r) => {
@@ -2508,7 +2938,7 @@ function placeScenery(W) {
     if (hasGorge && !(o && o.force) && riverAt(W, x, y) > -5 && W._rv.gorge) return -1;
     if (!(o && o.force) && !free(x, y, fr)) return -1;
     if (m && m.knock) fl |= OB_KNOCK;
-    if (o && o.anim) fl |= OB_ANIM;
+    if ((o && o.anim) || (name && /_a$/.test(name) && MODEL_DEFS[name.replace(/_a$/, '_b')])) fl |= OB_ANIM;
     const k = Math.floor(x / 32) * 100003 + Math.floor(y / 32);
     let l = occ.get(k); if (!l) { l = []; occ.set(k, l); }
     l.push(x, y, Array.isArray(col) ? Math.min(hx, hy) + 2 : fr);
@@ -2686,6 +3116,7 @@ function placeScenery(W) {
         const e2 = Q.i >= 0 ? Q.ad - tr.w[Q.i] : 999;
         // pink birds wade at the shore; ice fishers and their huts sit out on a frozen lake
         if (th.shoreBirds && lv < 0.005 && e2 > 26 && rnd() < 0.16) { const nb = 3 + ((rnd() * 6) | 0), ha = rnd() * TAU; for (let k = 0; k < nb; k++) { const bx = x + (rnd() - 0.5) * 30, by = y + (rnd() - 0.5) * 30, l2 = lakeAt(W, bx, by, 1e9); if (l2 > -0.02 && l2 < 0.006) add(th.shoreBirds, bx, by, ha + (rnd() - 0.5) * 2, { space: 3 }); } }
+        if (th.floats && lv > 0.012 && e2 > 30 && rnd() < (th.floatDens || 0.02)) add(pick(th.floats), x, y, rnd() * TAU, { space: 10 });
         if (th.frozen && lv > 0.004 && e2 > 16 && e2 < 150 && rnd() < 0.045) { const nm = pick([['icehut', 3], ['snowman', 1], ['parked0', 0.7], ['woodpile', 0.8]]); if (add(nm, x, y, rnd() * TAU, { space: 8 }) >= 0 && nm === 'icehut') for (let k = 0; k < 2; k++) person(x + (rnd() - 0.5) * 22, y + (rnd() - 0.5) * 22, rnd() * TAU); }
         continue;
       }
@@ -3256,7 +3687,7 @@ function coneSprite() {
   x.fillStyle = g2; x.fillRect(0, 0, 260, 200);
   return _cone;
 }
-const GLOWS = [['lamp', 60, 16], ['lantern', 36, 8], ['vending', 40, 7], ['cabin', 46, 6], ['cottage', 46, 6], ['sauna', 36, 5], ['villa', 50, 8], ['farm', 46, 6], ['church', 50, 8], ['hut', 36, 5], ['kasbah', 46, 7], ['ktower', 40, 10], ['minka', 50, 6], ['shop', 50, 8], ['pagoda', 50, 12], ['chapel', 46, 7], ['gazebo', 44, 8], ['service', 54, 8], ['turf', 44, 5], ['chalet', 48, 8], ['cafe', 50, 7], ['flarefan', 34, 11, 'red'], ['rumah', 46, 6], ['warung', 36, 6], ['adobe', 44, 6], ['dome', 40, 12]];
+const GLOWS = [['lamp', 60, 16], ['lantern', 36, 8], ['vending', 40, 7], ['cabin', 46, 6], ['cottage', 46, 6], ['sauna', 36, 5], ['villa', 50, 8], ['farm', 46, 6], ['church', 50, 8], ['hut', 36, 5], ['kasbah', 46, 7], ['ktower', 40, 10], ['minka', 50, 6], ['shop', 50, 8], ['pagoda', 50, 12], ['chapel', 46, 7], ['gazebo', 44, 8], ['service', 54, 8], ['turf', 44, 5], ['chalet', 48, 8], ['cafe', 50, 7], ['flarefan', 34, 11, 'red'], ['rumah', 46, 6], ['warung', 36, 6], ['adobe', 44, 6], ['dome', 40, 12], ['house_', 44, 6], ['ger', 34, 5], ['gopuram', 50, 10]];
 function modelGlow(m) {
   if (m.glow !== undefined) return m.glow;
   m.glow = null;
@@ -3432,8 +3863,8 @@ function renderFrame(G, dt) {
     }
     ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(V.lt, 0, 0); ctx.globalCompositeOperation = 'source-over';
     if (tod.glow) { const g = ctx.createLinearGradient(0, 0, W, H * 0.6); g.addColorStop(0, 'rgba(' + tod.glow[0] + ',' + tod.glow[1] + ',' + tod.glow[2] + ',' + tod.glow[3] + ')'); g.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-    if (tod.lights && tod.dark >= 1 && world.country.id === 'se') drawAurora(ctx, G.time);
-    if (tod.lights && tod.dark >= 1 && world.country.id === 'cl') drawStars(ctx, G.time);
+    if (tod.lights && tod.dark >= 1 && (world.country.id === 'se' || world.theme.aurora)) drawAurora(ctx, G.time);
+    if (tod.lights && tod.dark >= 1 && (world.country.id === 'cl' || world.theme.stars)) drawStars(ctx, G.time);
   }
   drawWeather(ctx, dt, G.time, car);
 }
@@ -3597,7 +4028,8 @@ const Audio2 = (() => {
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
-    const base = (sp.id === 'sabre' ? 62 : sp.id === 'tundra' ? 46 : sp.id === 'hopper' ? 70 : sp.id === 'pikku' ? 66 : 56);
+    const base = sp.pitch || (sp.id === 'sabre' ? 62 : sp.id === 'tundra' ? 46 : sp.id === 'hopper' ? 70 : sp.id === 'pikku' ? 66 : 56);
+    if (!!sp.electric !== A._el) { A._el = !!sp.electric; o1.type = A._el ? 'sine' : 'sawtooth'; o2.type = A._el ? 'triangle' : 'square'; o3.type = A._el ? 'sine' : 'sawtooth'; }
     const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
     o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
     engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
@@ -3883,6 +4315,7 @@ function bankRun(run) {
   const sb = seasonBoard();
   out.champion = sb.complete && sb.pos === 1 && !(seasonBefore.complete && seasonBefore.pos === 1);
   out.seasonDone = sb.complete && !seasonBefore.complete;
+  { const sm = 1 + 2.5 * toughOf(stage); if (sm > 1.05 && out.credits > 0) add('Season bonus ×' + sm.toFixed(1), Math.round(out.credits * (sm - 1) / 10) * 10); }
   d.credits += out.credits;
   d.stats.runs++; d.stats.dist += run.W.track.length / 7.5 / 1000; d.stats.air += run.airT; d.stats.hits += run.hits; d.stats.time += t;
   Save.store();
@@ -3963,7 +4396,7 @@ const UI = (() => {
     title() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Rally</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RACERS</span></div>' +
-        '<p>Eleven countries, thirty-three stages, seven cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
+        '<p>' + numWord(COUNTRIES.length, 1) + ' countries, ' + numWord(COUNTRIES.length * 3) + ' stages, ' + numWord(CARS.length) + ' cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div>' + (IOS && !STANDALONE ? '<div class="tip">For full screen: tap Share, then Add to Home Screen</div>' : '') + '</div></section>';
@@ -4045,12 +4478,12 @@ const UI = (() => {
       const medalChip = o.medal ? '<span class="chip ' + ['', 'bronze', 'silver', 'gold'][o.medal] + '">' + MEDAL_NAMES[o.medal] + ' medal</span>' : '<span class="chip">No medal · bronze is ' + fmtTime(mt[0]) + '</span>';
       const delta = o.prev == null ? '<span class="chip good">First time set</span>' : o.newBest ? '<span class="chip good">New best ' + fmtDelta(o.t - o.prev) + '</span>' : '<span class="chip bad">' + fmtDelta(o.t - o.prev) + ' off your best</span>';
       let news = '';
-      if (o.rallyJust) news += '<div class="news">' + c.rally + ' classified: P' + o.rallyPos + ' of 8.' + (o.unlockedNext ? ' ' + COUNTRIES[st.ci + 1].name + ' is now open.' : (o.rallyPos > UNLOCK_POS && st.ci + 1 < COUNTRIES.length ? ' You need top ' + UNLOCK_POS + ' to open ' + COUNTRIES[st.ci + 1].name + '.' : '')) + '</div>';
+      if (o.rallyJust) news += '<div class="news">' + c.rally + ' classified: P' + o.rallyPos + ' of ' + (RIVALS.length + 1) + '.' + (o.unlockedNext ? ' ' + COUNTRIES[st.ci + 1].name + ' is now open.' : (o.rallyPos > UNLOCK_POS && st.ci + 1 < COUNTRIES.length ? ' You need top ' + UNLOCK_POS + ' to open ' + COUNTRIES[st.ci + 1].name + '.' : '')) + '</div>';
       else if (o.unlockedNext) news += '<div class="news">You are up to P' + o.rallyPos + '. ' + COUNTRIES[st.ci + 1].name + ' is now open.</div>';
       if (o.champion) news += '<div class="news">You are the Rally Racers champion.</div>';
       const nextM = o.medal < 3 ? 'Next: ' + MEDAL_NAMES[o.medal + 1].toLowerCase() + ' at ' + fmtTime(mt[o.medal]) : 'Every medal on this stage is yours';
       const nxt = nextAfter(st);
-      return '<section class="screen">' + bar('Stage complete', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' of 8</span></div></div>' + news +
+      return '<section class="screen">' + bar('Stage complete', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' of ' + (RIVALS.length + 1) + '</span></div></div>' + news +
         '<div class="res"><div class="panel side"><h3>Stage times</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Prize money</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · includes ' + G.run.penalty + 's of penalties' : '') + '</p>' +
         '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Season finale</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Next stage<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Rally board</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Retry</button></div></div></div></div></div></section>';
     },
