@@ -5068,21 +5068,21 @@ const UI = (() => {
     const refreshSteer = () => { tb.left = tb.right = 0; for (const id in steerIds) tb[steerIds[id]] = 1; $('t-left').classList.toggle('on', !!tb.left); $('t-right').classList.toggle('on', !!tb.right); };
     for (const id of ['t-steerzone', 't-left', 't-right']) {
       const el = $(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); });
-      el.addEventListener('pointermove', (e) => { if (steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); } });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { delete steerIds[e.pointerId]; refreshSteer(); });
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (e.pointerType !== 'mouse') return; try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); });
+      el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(LX(e)); refreshSteer(); } });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { if (e.pointerType !== 'mouse') return; delete steerIds[e.pointerId]; refreshSteer(); });
     }
     for (const [id, k] of [['t-brake', 'brake'], ['t-gas', 'gas'], ['t-hb', 'hb']]) {
       const el = $(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } tb[k] = 1; el.classList.add('on'); });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { tb[k] = 0; el.classList.remove('on'); });
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (e.pointerType !== 'mouse') return; try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } tb[k] = 1; el.classList.add('on'); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { if (e.pointerType !== 'mouse') return; tb[k] = 0; el.classList.remove('on'); });
     }
     // slide steering: put the left thumb down anywhere low on the left; slide from there to steer, further = harder
     {
       const z = $('t-zone'), knob = $('t-knob'); let pid = null, x0 = 0;
       const RANGE = 62;
       const upd = (x) => { const v = clamp((x - x0) / RANGE, -1, 1); tb.slide = Math.sign(v) * Math.pow(Math.abs(v), 1.25); knob.style.transform = 'translateX(' + (v * 64) + 'px)'; };
-      z.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (pid != null) return; pid = e.pointerId; x0 = LX(e); try { z.setPointerCapture(pid); } catch (x) { /* fine */ } tb.slideOn = true; z.classList.add('on'); upd(LX(e)); });
+      z.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (e.pointerType !== 'mouse' || pid != null) return; pid = e.pointerId; x0 = LX(e); try { z.setPointerCapture(pid); } catch (x) { /* fine */ } tb.slideOn = true; z.classList.add('on'); upd(LX(e)); });
       z.addEventListener('pointermove', (e) => { if (e.pointerId === pid) upd(LX(e)); });
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(ev, (e) => { if (e.pointerId !== pid) return; pid = null; tb.slideOn = false; tb.slide = 0; z.classList.remove('on'); knob.style.transform = ''; });
     }
@@ -5093,9 +5093,51 @@ const UI = (() => {
         const r = LR(gp.getBoundingClientRect()), f = clamp((LY(e) - r.top) / Math.max(1, r.bottom - r.top), 0, 1);
         tb.gasA = clamp(0.3 + (1 - f) * 1.25, 0.3, 1); gp.style.setProperty('--g', tb.gasA.toFixed(3));
       };
-      gp.addEventListener('pointerdown', gasAt);
-      gp.addEventListener('pointermove', (e) => { if (tb.gas) gasAt(e); });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) gp.addEventListener(ev, () => { tb.gasA = 1; gp.style.setProperty('--g', 0); });
+      gp.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') gasAt(e); });
+      gp.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && tb.gas) gasAt(e); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) gp.addEventListener(ev, (e) => { if (e.pointerType !== 'mouse') return; tb.gasA = 1; gp.style.setProperty('--g', 0); });
+      // ---- fingers: each touch is tied to the control it landed on, and the list is checked against the screen every time ----
+      const fingers = new Map(); // touch identifier -> { c: control, x0 }
+      const CTRL = '#t-left, #t-right, #t-steerzone, #t-zone, #t-gas, #t-brake, #t-hb';
+      const ctrlOf = (el) => { const c = el && el.closest ? el.closest(CTRL) : null; return c ? c.id : null; };
+      const knob = $('t-knob'), zone = $('t-zone');
+      const apply = () => {
+        let L = 0, R = 0, gas = 0, brake = 0, hb = 0, slide = null, gasY = null;
+        for (const [, f] of fingers) {
+          if (f.c === 't-left' || f.c === 't-right' || f.c === 't-steerzone') { if (steerAt(f.x) === 'left') L = 1; else R = 1; }
+          else if (f.c === 't-gas') { gas = 1; gasY = f.y; }
+          else if (f.c === 't-brake') brake = 1;
+          else if (f.c === 't-hb') hb = 1;
+          else if (f.c === 't-zone' && !slide) slide = f;
+        }
+        // a mouse can still be holding a button on a computer with a touch screen
+        const mouseSteer = Object.keys(steerIds).length > 0;
+        if (!mouseSteer) { tb.left = L; tb.right = R; $('t-left').classList.toggle('on', !!L); $('t-right').classList.toggle('on', !!R); }
+        for (const [k, v, id] of [['gas', gas, 't-gas'], ['brake', brake, 't-brake'], ['hb', hb, 't-hb']]) { tb[k] = v; $(id).classList.toggle('on', !!v); }
+        if (gas && gasY != null && $('touch').classList.contains('pedals')) gasAt({ clientX: gasY.cx, clientY: gasY.cy });
+        else if (!gas) { tb.gasA = 1; gp.style.setProperty('--g', 0); }
+        if (slide) { const v = clamp((slide.x - slide.x0) / 62, -1, 1); tb.slideOn = true; tb.slide = Math.sign(v) * Math.pow(Math.abs(v), 1.25); knob.style.transform = 'translateX(' + (v * 64) + 'px)'; zone.classList.add('on'); }
+        else if (tb.slideOn) { tb.slideOn = false; tb.slide = 0; knob.style.transform = ''; zone.classList.remove('on'); }
+      };
+      const sync = (e) => {
+        // forget any finger the browser no longer has on the screen
+        const live = new Set(); for (const t of e.touches) live.add(t.identifier);
+        for (const id of [...fingers.keys()]) if (!live.has(id)) fingers.delete(id);
+        if (e.type === 'touchstart') for (const t of e.changedTouches) {
+          const c = ctrlOf(t.target) || ctrlOf(document.elementFromPoint(t.clientX, t.clientY));
+          if (c) { const x = LX(t); fingers.set(t.identifier, { c, x, x0: x, y: { cx: t.clientX, cy: t.clientY } }); }
+        }
+        if (e.type === 'touchmove') for (const t of e.changedTouches) { const f = fingers.get(t.identifier); if (f) { f.x = LX(t); f.y = { cx: t.clientX, cy: t.clientY }; } }
+        apply();
+        if (e.type !== 'touchend' && e.cancelable && [...e.changedTouches].some(t => fingers.has(t.identifier))) e.preventDefault();
+      };
+      for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(ev, sync, { capture: true, passive: false });
+      // let go of everything whenever the race stops or the app goes to the background
+      const dropAll = () => { fingers.clear(); for (const k in steerIds) delete steerIds[k]; apply(); refreshSteer(); };
+      for (const ev of ['blur', 'pagehide']) window.addEventListener(ev, dropAll);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) dropAll(); });
+      let lastState = G.state;
+      setInterval(() => { if (G.state !== lastState) { lastState = G.state; if (G.state !== 'race') dropAll(); } }, 100);
     }
     $('stage').addEventListener('contextmenu', (e) => e.preventDefault());
     // keep the phone screen awake while racing
