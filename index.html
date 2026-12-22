@@ -309,6 +309,7 @@ html.touch #h-mp{top:calc(var(--st) + 120px)}@media (max-width:420px){html:not(.
 #lb-st:focus{outline:none;border-color:var(--hot)}
 #lb-sinfo{display:flex;flex-direction:column;gap:4px}#lb-sinfo span{color:var(--mute);font-size:14px}
 #lb-board td:nth-child(2){white-space:normal;line-height:1.2}
+#lb-stbox.lbtot #lb-mini{display:none}#lb-stbox.lbtot #lb-sinfo{padding:2px 0}.board.lbt td.t{font-size:22px;text-align:right}.board.lbt td.g{text-align:left;padding-left:4px}
 .lbcar{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}.board tr.you .lbcar{color:rgba(22,17,12,.7)}
 .acts .btn small#lb-rank{display:block}
 @media (max-width:480px){html:not(.rot) .tmenu .row.mprow .btn.mpb{font-size:17px}}
@@ -6158,6 +6159,18 @@ const LB = (() => {
       rows.forEach((r, i) => { r.pos = i + 1; });
       return rows;
     },
+    // the overall board: who holds the fastest time on the most stages (then most podiums, then most stages driven)
+    totals() {
+      const by = new Map();
+      const get = (r) => { let t = by.get(r.id); if (!t) by.set(r.id, t = { id: r.id, name: r.name, me: !!r.me, wins: 0, pods: 0, stages: 0, cars: {} }); return t; };
+      for (const s of STAGES) {
+        const rows = API.board(s.id);
+        rows.forEach((r, i) => { const t = get(r); t.stages++; if (i < 3) t.pods++; if (i === 0) { t.wins++; t.cars[r.car] = (t.cars[r.car] || 0) + 1; } });
+      }
+      const out = [...by.values()].sort((a, b) => b.wins - a.wins || b.pods - a.pods || b.stages - a.stages || (a.me ? -1 : b.me ? 1 : 0));
+      out.forEach((t, i) => { t.pos = i > 0 && t.wins === out[i - 1].wins && t.pods === out[i - 1].pods && t.stages === out[i - 1].stages ? out[i - 1].pos : i + 1; t.car = Object.keys(t.cars).sort((x, y) => t.cars[y] - t.cars[x])[0] || null; });
+      return out;
+    },
     players: () => recs.size + (Object.keys(Save.d.best || {}).length ? 1 : 0),
   };
   // say hello once a session so the board always has this player's latest times
@@ -6456,21 +6469,33 @@ const UI = (() => {
   // ----- world times -----
   let lbFrom = 'title', lbStage = null;
   SCREENS.lb = (stageId) => {
-    if (stageId && STAGE_BY_ID[stageId]) lbStage = stageId;
-    if (!lbStage) lbStage = (lastStage && lastStage.id) || (Object.keys(Save.d.best)[0]) || STAGES[0].id;
-    const sel = '<select id="lb-st" aria-label="Stage">' + COUNTRIES.map(co => '<optgroup label="' + esc(co.name + ' · ' + co.rally) + '">' + co.stages.map(s => '<option value="' + s.id + '"' + (s.id === lbStage ? ' selected' : '') + '>' + esc('SS' + (s.si + 1) + ' ' + s.name + ' · ' + co.name) + (Save.d.best[s.id] ? '  ✓' : '') + '</option>').join('') + '</optgroup>').join('') + '</select>';
-    return '<section class="screen">' + bar('World times', 'lbback', '<span class="mpnet pix" id="lb-net"></span>') + '<div class="scroll"><div class="wrap mpw">' +
-      '<div class="panel mpbox mpf lbme"><label><span class="pix">Your name on the boards</span><input id="lb-name" maxlength="14" autocomplete="nickname" enterkeyhint="done" value="' + esc(LB.name()) + '" placeholder="Type a name"></label>' +
-      '<p class="mute">Your best time and car on each stage are shared with everyone who plays Rally Racers. The same name is used in multiplayer.</p></div>' +
-      '<div class="panel mpbox"><h3>Stage</h3>' + sel + '<div class="mpstage"><canvas id="lb-mini" width="120" height="120"></canvas><div id="lb-sinfo"></div></div></div>' +
-      '<div class="panel mpbox"><h3 id="lb-h">Best times</h3><div id="lb-board"></div></div>' +
-      '</div></div></section>';
+    // from the title it opens on the overall board; from a results screen, on that stage
+    if (stageId && STAGE_BY_ID[stageId]) lbStage = stageId; else if (!stageId) lbStage = 'total';
+    if (!lbStage) lbStage = 'total';
+    const sel = '<select id="lb-st" aria-label="Stage"><option value="total"' + (lbStage === 'total' ? ' selected' : '') + '>Overall: most first places</option>' + COUNTRIES.map(co => '<optgroup label="' + esc(co.name + ' · ' + co.rally) + '">' + co.stages.map(s => '<option value="' + s.id + '"' + (s.id === lbStage ? ' selected' : '') + '>' + esc('SS' + (s.si + 1) + ' ' + s.name + ' · ' + co.name) + (Save.d.best[s.id] ? '  ✓' : '') + '</option>').join('') + '</optgroup>').join('') + '</select>';
+    const nameBox = '<div class="panel mpbox mpf lbme"><label><span class="pix">Your name on the boards</span><input id="lb-name" maxlength="14" autocomplete="nickname" enterkeyhint="done" value="' + esc(LB.name()) + '" placeholder="Type a name"></label>' +
+      '<p class="mute">Your best time and car on each stage are shared with everyone who plays Rally Racers. The same name is used in multiplayer.</p></div>';
+    const boards = '<div class="panel mpbox"><h3>Board</h3>' + sel + '<div class="mpstage" id="lb-stbox"><canvas id="lb-mini" width="120" height="120"></canvas><div id="lb-sinfo"></div></div></div>' +
+      '<div class="panel mpbox"><h3 id="lb-h">Best times</h3><div id="lb-board"></div></div>';
+    // until you have a name it comes first; after that the boards do
+    return '<section class="screen">' + bar('Leaderboards', 'lbback', '<span class="mpnet pix" id="lb-net"></span>') + '<div class="scroll"><div class="wrap mpw">' +
+      (LB.name() ? boards + nameBox : nameBox + boards) + '</div></div></section>';
   };
   function lbRefresh() {
     if (screen === 'lb') {
       const n = LB.online();
       $('lb-net').textContent = n ? 'Online' : LB.connecting() ? 'Connecting' : 'Offline';
       $('lb-net').className = 'mpnet pix' + (n ? ' ok' : '');
+      if (lbStage === 'total') {
+        const rows = LB.totals();
+        $('lb-stbox').classList.add('lbtot');
+        $('lb-sinfo').innerHTML = '<b>Every stage, every driver</b><span>A first place is the fastest time on a stage. Ties go to podiums, then stages driven.</span>';
+        $('lb-h').textContent = rows.length ? 'Overall · ' + rows.length + (rows.length === 1 ? ' driver' : ' drivers') : 'Overall';
+        $('lb-board').innerHTML = rows.length ? '<table class="board lbt"><tbody>' + rows.slice(0, 60).map(r => '<tr class="' + (r.me ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + esc(r.name) + (r.me ? ' <span class="mute">(you)</span>' : '') + '<span class="lbcar">' + r.pods + (r.pods === 1 ? ' podium' : ' podiums') + ' · ' + r.stages + (r.stages === 1 ? ' stage' : ' stages') + (r.car ? ' · wins in ' + esc((CAR_BY_ID[r.car] || CARS[0]).name) : '') + '</span></td><td class="t">' + r.wins + '</td><td class="g">' + (r.wins === 1 ? 'first' : 'firsts') + '</td></tr>').join('') + '</tbody></table>'
+          : '<p class="mute" style="margin:4px 0">' + (n ? 'Nobody has a time yet. Finish a stage to get on the board.' : 'Looking for times…') + '</p>';
+        return;
+      }
+      $('lb-stbox').classList.remove('lbtot');
       const st = STAGE_BY_ID[lbStage], rows = LB.board(lbStage);
       $('lb-sinfo').innerHTML = '<b>' + esc(mpStageLabel(st)) + '</b><span>' + esc(mpStageInfo(st)) + '</span>';
       const mini = $('lb-mini'); if (mini.dataset.st !== st.id) { mini.dataset.st = st.id; drawMini(mini, st, 10, 3); }
