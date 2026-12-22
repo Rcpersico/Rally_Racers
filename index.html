@@ -314,6 +314,8 @@ html.touch #h-mp{top:calc(var(--st) + 120px)}@media (max-width:420px){html:not(.
 @media (max-width:480px){html:not(.rot) .tmenu .row.mprow .btn.mpb{font-size:17px}}
 .tmenu .row.mprow .btn{min-width:0}
 @media (max-width:370px){html:not(.rot) .tmenu .row.mprow .btn.mpb{font-size:15px;letter-spacing:0}}
+#h-reset.nudge{animation:resetNudge 1s ease-in-out infinite;color:#fff}
+@keyframes resetNudge{0%,100%{background:rgba(13,15,21,.72);box-shadow:0 0 0 0 rgba(255,106,26,0)}50%{background:var(--hot);box-shadow:0 0 0 6px rgba(255,106,26,.35)}}
 </style>
 <div id="stage">
   <canvas id="game"></canvas>
@@ -1318,7 +1320,7 @@ def('chev', { N: 48, col: 2, knock: true }, () => { const v = new Vox(13, 2, 11)
 def('chev_red', { N: 48, col: 2, knock: true }, () => { const v = new Vox(13, 2, 11); v.box(1, 0, 0, 2, 2, 5, 0x6a6a72); v.box(11, 0, 0, 12, 2, 5, 0x6a6a72); v.box(0, 0, 4, 13, 2, 11, (x, y, z) => ((x + Math.abs(z - 7) + 40) % 5 < 2) ? 0xd9372e : 0xf5f1e6, 3); return v; });
 def('caution', { N: 32, col: 1.5, knock: true }, () => { const v = new Vox(9, 2, 14); v.box(4, 0, 0, 5, 2, 7, 0x6a6a72); for (let z = 6; z < 13; z++) { const hw = Math.round((12 - z) * 0.62); for (let x = 4 - hw; x <= 4 + hw; x++) v.set(x, 0, z, (x === 4 && z > 7 && z < 11) || (x === 4 && z === 7) ? 0x1b1b20 : (x === 4 - hw || x === 4 + hw || z === 6 ? 0xd9372e : 0xf6c62c), 3); for (let x = 4 - hw; x <= 4 + hw; x++) v.set(x, 1, z, 0xb9b9c2); } return v; });
 def('board', { N: 32, col: 1.5, knock: true }, () => { const v = new Vox(9, 2, 13); v.box(1, 0, 0, 2, 2, 6, 0x6a6a72); v.box(7, 0, 0, 8, 2, 6, 0x6a6a72); v.box(0, 0, 5, 9, 2, 13, (x, y, z) => (z === 5 || z === 12 || x === 0 || x === 8) ? 0x1b1b20 : ((x === 2 || x === 4 || x === 6) && z > 6 && z < 11 ? 0x1b1b20 : 0xf6c62c), 3); return v; });
-def('cp_flag', { N: 32, col: 1.5 }, () => { const v = new Vox(3, 9, 22); v.box(1, 0, 0, 2, 1, 22, 0xd8d8de); v.box(1, 1, 14, 2, 9, 21, (x, y, z) => ((y >> 1) + (z >> 1)) % 2 ? 0xf6c62c : 0x1b1b20, 3); return v; });
+def('cp_flag', { N: 32, col: 1.5, knock: true }, () => { const v = new Vox(3, 9, 22); v.box(1, 0, 0, 2, 1, 22, 0xd8d8de); v.box(1, 1, 14, 2, 9, 21, (x, y, z) => ((y >> 1) + (z >> 1)) % 2 ? 0xf6c62c : 0x1b1b20, 3); return v; });
 function vArch(span, colA, colB, check) {
   const v = new Vox(6, span + 10, 27);
   for (const y of [0, span + 5]) { v.box(0, y, 0, 6, y + 5, 26, (x, yy, z) => (z >> 2) % 2 ? colA : colB); v.box(0, y, 0, 6, y + 5, 2, 0x2b2b33); }
@@ -3528,7 +3530,7 @@ function placeScenery(W) {
       if (curvAt(i) > 1 / 60) continue;
       at(i + 2, side * (h + 7));
       add(rnd() < 0.55 ? 'hoard' + ((rnd() * 6) | 0) : 'tape', P.x, P.y, P.a + (side > 0 ? Math.PI : 0), {});
-      for (let r = 0; r < (deep || 2); r++) for (let k = 0; k < 4; k++) if (rnd() < 0.72) { at(i + k + rnd(), side * (h + 12 + r * 5 + rnd() * 2)); person(P.x, P.y, faceRoad(side, P.a) + (rnd() - 0.5) * 0.5); }
+      for (let r = 0; r < (deep || 2); r++) for (let k = 0; k < 4; k++) if (rnd() < 0.72) { at(i + k + rnd(), side * (h + 17 + r * 5 + rnd() * 2)); person(P.x, P.y, faceRoad(side, P.a) + (rnd() - 0.5) * 0.5); }
       if (rnd() < 0.16) { at(i + 2, side * (h + 26 + rnd() * 5)); add('flag_' + W.country.id, P.x, P.y, P.a + Math.PI / 2, {}); }
       if (rnd() < 0.1) { at(i + 2, side * (h + 40 + rnd() * 10)); add('parked' + ((rnd() * 5) | 0), P.x, P.y, P.a + (rnd() - 0.5) * 0.6, {}); }
       if (rnd() < 0.05) { at(i + 2, side * (h + 36 + rnd() * 6)); add('gazebo' + ((rnd() * 3) | 0), P.x, P.y, P.a, {}); }
@@ -3543,12 +3545,12 @@ function placeScenery(W) {
     at(i, -(h + 52)); add('service', P.x, P.y, P.a, {}); at(i + 9, -(h + 50)); add('van', P.x, P.y, P.a + 0.2, {});
     at(i, h + 50); add('gazebo0', P.x, P.y, P.a, {}); at(i + 8, h + 54); add('van', P.x, P.y, P.a + Math.PI - 0.15, {});
     at(tr.finishI + 62, -(hw(tr.finishI) + 14)); add('gazebo2', P.x, P.y, P.a, {});
-    at(tr.finishI + 62, hw(tr.finishI) + 12); add('marshal_a', P.x, P.y, P.a, { anim: 1 }); mIdx('marshal_b');
+    at(tr.finishI + 62, hw(tr.finishI) + 20); add('marshal_a', P.x, P.y, P.a, { anim: 1 }); mIdx('marshal_b');
     for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { at(tr.startI - 4 - k * 9, sd * (hw(tr.startI) + 3)); add('cone', P.x, P.y, 0, {}); }
   }
   for (const si of tr.splits) {
     for (const sd of [-1, 1]) { at(si, sd * (hw(si) + 5)); add('cp_flag', P.x, P.y, P.a + (sd > 0 ? Math.PI / 2 : -Math.PI / 2), { force: 1 }); }
-    at(si - 3, hw(si) + 11); add('marshal_a', P.x, P.y, faceRoad(1, P.a), { anim: 1 }); mIdx('marshal_b');
+    at(si - 3, hw(si) + 21); add('marshal_a', P.x, P.y, faceRoad(1, P.a), { anim: 1 }); mIdx('marshal_b');
   }
   for (const z of tr.zones) if (z.t === 'crowd') { crowd(z.i0, z.i1, -1, 2); crowd(z.i0, z.i1, 1, 2); }
   // marks
@@ -3613,7 +3615,7 @@ function placeScenery(W) {
           if (rnd() < 0.7) { at(gf + rnd() * 2, side * (h + 20 + rnd() * 16)); add(pick(th.village.props), P.x, P.y, P.a + (rnd() - 0.5), {}); }
         }
         if (rnd() < 0.5) { at((s + rnd() * len) / STEP, side * (h + 6.5)); add(pick(th.village.props), P.x, P.y, faceRoad(side, P.a), {}); }
-        if (rnd() < 0.5) { at((s + rnd() * len) / STEP, side * (h + 7.5)); person(P.x, P.y, faceRoad(side, P.a)); }
+        if (rnd() < 0.5) { at((s + rnd() * len) / STEP, side * (h + 11.5)); person(P.x, P.y, faceRoad(side, P.a)); }
         s += len + gap;
       }
     }
@@ -6214,6 +6216,12 @@ const UI = (() => {
   }
 
   // ----- screens -----
+  function fitBar() {
+    const h = document.querySelector('#ui .bar h2'); if (!h) return;
+    h.style.fontSize = ''; let fs = parseFloat(getComputedStyle(h).fontSize) || 26;
+    while (h.scrollWidth > h.clientWidth && fs > 16) { fs -= 1; h.style.fontSize = fs + 'px'; }
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(fitBar));
   function show(name, arg) {
     if (screen === 'lb' && name !== 'lb') LB.leaveScreen();
     const same = name === screen, keep = same && $('ui').querySelector('.scroll') ? $('ui').querySelector('.scroll').scrollTop : 0;
@@ -6226,6 +6234,7 @@ const UI = (() => {
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
     if (name === 'results') lbRefresh();
+    fitBar();
     if (keep) { const sc = ui.querySelector('.scroll'); if (sc) sc.scrollTop = keep; }
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode && !same) first.focus({ preventScroll: true });
@@ -6629,6 +6638,12 @@ const UI = (() => {
     mpHud(dt);
     if (!G.run || $('hud').hidden) return;
     const run = G.run, car = run.car, tr = G.W.track;
+    {
+      const crawling = G.state === 'race' && run.state === 'run' && car.speed < 14 && (car.edge > 4 || car.hitT > 0 || car.water > 0.5);
+      U._stk = crawling ? (U._stk || 0) + dt : Math.max(0, (U._stk || 0) - dt * (car.speed > 30 ? 4 : 0.5));
+      const rb = $('h-reset'), on = U._stk > 2.5;
+      if (rb && rb.classList.contains('nudge') !== on) rb.classList.toggle('nudge', on);
+    }
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
     const kmh = car.speed / 7.5 * 3.6;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
